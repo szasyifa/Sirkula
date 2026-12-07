@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Lora', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
+    --color-sirkula-canvas: #fcfbf7;
+    --color-sirkula-cream: #f2ede0;
+    --color-sirkula-cream-soft: #f6f2e7;
+    --color-sirkula-forest: #2e5244;
+    --color-sirkula-forest-dark: #254337;
+    --color-sirkula-sage: #c3d6ce;
+    --color-sirkula-sage-soft: #e6efeb;
+    --color-sirkula-border: #e5e1d5;
+    --color-sirkula-ink: #1f2d27;
+    --color-sirkula-muted: #66736c;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-sirkula-canvas);
+        color: var(--color-sirkula-ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+}

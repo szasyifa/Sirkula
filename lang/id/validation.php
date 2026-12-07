@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus disetujui.',
+    'before_or_equal' => ':attribute tidak boleh lebih dari :date.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':attribute harus berupa tanggal yang valid.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'max' => [
+        'numeric' => ':attribute tidak boleh lebih dari :max.',
+        'string' => ':attribute tidak boleh lebih dari :max karakter.',
+    ],
+    'min' => [
+        'numeric' => ':attribute minimal :min.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah digunakan.',
+
+    'attributes' => [
+        'name' => 'Nama',
+        'email' => 'Email',
+        'password' => 'Kata sandi',
+        'role' => 'Peran',
+        'nis' => 'NIS',
+        'rayon_id' => 'Rayon',
+        'student_id' => 'Siswa',
+        'waste_category_id' => 'Kategori sampah',
+        'weight' => 'Jumlah setoran',
+        'deposited_at' => 'Tanggal setoran',
+        'points_per_kg' => 'Poin per satuan',
+        'carbon_factor' => 'Pengali karbon',
+        'unit' => 'Satuan',
+        'inventory_category_id' => 'Kategori barang',
+        'stock' => 'Stok',
+        'minimum_stock' => 'Batas minimum',
+        'inventory_item_id' => 'Barang inventaris',
+        'quantity' => 'Jumlah',
+        'mutated_at' => 'Tanggal mutasi',
+    ],
+];
