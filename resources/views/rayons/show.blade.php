@@ -1,9 +1,11 @@
+{{-- Halaman detail rayon, peringkat, pembimbing, dan daftar anggota siswa --}}
 @extends('layouts.app')
 
 @section('title', 'Rayon '.$rayon->name.' — Sirkula')
 @section('breadcrumb', 'Rayon')
 
 @section('content')
+{{-- Menyesuaikan navigasi kembali berdasarkan peran pembimbing atau admin --}}
 @php
     $isPembimbing = auth()->user()->role === 'pembimbing';
 @endphp
@@ -76,6 +78,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                    {{-- Looping daftar siswa dalam rayon beserta setoran terakhirnya --}}
                     @forelse ($students as $student)
                         @php $lastTx = $student->wasteTransactions->first(); @endphp
                         <tr>

@@ -1,3 +1,4 @@
+{{-- Halaman riwayat seluruh mutasi barang inventaris (masuk/keluar) --}}
 @extends('layouts.app')
 
 @php
@@ -25,6 +26,7 @@
         </a>
     </div>
 
+    {{-- Navigasi filter jenis mutasi --}}
     <div class="mt-7 flex flex-wrap gap-3">
         <a href="{{ route('inventory-mutations.index', ['type' => 'all']) }}" class="rounded-xl px-6 py-2.5 text-[13px] font-medium transition {{ $type === 'all' ? 'bg-[#2E5244] text-white' : 'bg-white border border-[#DCD7C9] text-[#1F2D27] hover:bg-[#F6F2E7]' }}">
             Semua mutasi
@@ -53,6 +55,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                    {{-- Looping riwayat mutasi inventaris dengan pagination --}}
                     @forelse ($mutations as $mutation)
                         <tr>
                             <td class="py-3.5 px-4 font-medium text-[#1F2D27] whitespace-nowrap">

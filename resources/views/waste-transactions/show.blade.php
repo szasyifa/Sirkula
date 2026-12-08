@@ -1,9 +1,11 @@
+{{-- Halaman bukti detail transaksi setoran sampah dan pembatalan (void) oleh admin --}}
 @extends('layouts.app')
 
 @section('title', 'Bukti Setoran — Sirkula')
 @section('breadcrumb', 'Transaksi sampah')
 
 @section('content')
+{{-- Menentukan akses tampilan siswa serta kode unik bukti transaksi --}}
 @php
     $isSiswa = auth()->user()->role === 'siswa';
     $receiptCode = '#WS-'.$wasteTransaction->deposited_at->format('ymd').'-'.str_pad((string) $wasteTransaction->id, 3, '0', STR_PAD_LEFT);
@@ -24,11 +26,8 @@
         @endif
     </div>
 
-        @if (session('status'))
-            <div class="mt-5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-3 text-[13px] text-[#2E5244]">
-                ✓ {{ session('status') }}
-            </div>
-        @endif
+    {{-- Notifikasi flash saat status transaksi berubah --}}
+    <x-alert session="status" prefix="✓ " class="mt-5" />
 
         <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-7">
@@ -121,6 +120,7 @@
                 @endif
             </div>
 
+            {{-- Form pembatalan transaksi (void) khusus admin agar poin siswa dikoreksi --}}
             @if (auth()->user()->role === 'admin' && ! $wasteTransaction->isVoided())
                 <form
                     method="POST"
@@ -128,6 +128,7 @@
                     onsubmit="return confirm('Batalkan transaksi ini dan koreksi poin siswa?')"
                     class="mt-4 pt-4 border-t border-[#ECE8DC] flex justify-end"
                 >
+                    {{-- Token CSRF: memastikan aksi pembatalan dikirim secara sah --}}
                     @csrf
                     <button type="submit" class="rounded-xl border border-[#E5C7C3] bg-[#FBF2F1] hover:bg-[#F6E2DF] text-[#8E3A32] px-5 py-2.5 text-[13px] font-medium transition cursor-pointer">
                         Batalkan transaksi

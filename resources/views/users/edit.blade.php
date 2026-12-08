@@ -1,3 +1,4 @@
+{{-- Halaman formulir ubah data akun pengguna --}}
 @extends('layouts.app')
 
 @section('title', 'Ubah Pengguna — Sirkula')
@@ -15,16 +16,23 @@
     </div>
 
     <form method="POST" action="{{ route('users.update', $user) }}" class="mt-7 max-w-2xl bg-white border border-[#E5E1D5] rounded-2xl p-7 space-y-5">
+        {{-- Token CSRF dan spoofing HTTP PUT untuk memperbarui data pengguna --}}
         @csrf
         @method('PUT')
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="name" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Nama lengkap</label>
-                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="w-full rounded-xl border @error('name') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                @error('name')
+                    <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+                @enderror
             </div>
             <div>
                 <label for="email" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" placeholder="nama@smkwikrama.sch.id" required class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" placeholder="nama@smkwikrama.sch.id" required class="w-full rounded-xl border @error('email') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                @error('email')
+                    <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+                @enderror
             </div>
         </div>
 
@@ -57,7 +65,10 @@
             </div>
             <div>
                 <label for="password" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Kata sandi baru (opsional)</label>
-                <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" class="w-full rounded-xl border @error('password') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                @error('password')
+                    <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+                @enderror
             </div>
         </div>
 

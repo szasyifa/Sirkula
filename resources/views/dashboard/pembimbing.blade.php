@@ -1,3 +1,4 @@
+{{-- Halaman utama dashboard untuk pembimbing rayon --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Pembimbing — Sirkula')
@@ -49,6 +50,7 @@
         </div>
     </div>
 
+    {{-- Tabel riwayat kontribusi siswa pada rayon dampingan --}}
     <div class="mt-5 bg-white border border-[#E5E1D5] rounded-2xl p-6">
         <h2 class="text-[15.5px] font-semibold text-[#1F2D27]">Kontribusi terbaru {{ $rayon?->name }}</h2>
 

@@ -1,9 +1,11 @@
+{{-- Halaman catatan mutasi poin (Eco Ledger) per siswa beserta ekspor PDF --}}
 @extends('layouts.app')
 
 @section('title', 'Eco Ledger — Sirkula')
 @section('breadcrumb', 'Eco ledger')
 
 @section('content')
+{{-- Menentukan apakah pengguna hanya dapat melihat catatan poin pribadinya --}}
 @php
     $isPersonalRole = in_array(auth()->user()->role, ['siswa', 'petugas'], true);
 @endphp
@@ -101,6 +103,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                        {{-- Looping seluruh entri riwayat perubahan poin pengguna terpilih --}}
                         @forelse ($ledgers as $entry)
                             <tr>
                                 <td class="py-3.5 px-4 font-medium text-[#1F2D27] whitespace-nowrap">

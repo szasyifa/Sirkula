@@ -1,3 +1,4 @@
+{{-- Halaman formulir ubah detail dan batas minimum stok barang --}}
 @extends('layouts.app')
 
 @section('title', 'Ubah Barang — Sirkula')
@@ -15,11 +16,15 @@
     </div>
 
     <form method="POST" action="{{ route('inventory-items.update', $inventoryItem) }}" class="mt-7 max-w-2xl bg-white border border-[#E5E1D5] rounded-2xl p-7 space-y-5">
+        {{-- Token CSRF dan spoofing HTTP PUT untuk memperbarui barang inventaris --}}
         @csrf
         @method('PUT')
         <div>
             <label for="name" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Nama barang</label>
-            <input id="name" name="name" type="text" value="{{ old('name', $inventoryItem->name) }}" required class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+            <input id="name" name="name" type="text" value="{{ old('name', $inventoryItem->name) }}" required class="w-full rounded-xl border @error('name') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+            @error('name')
+                <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+            @enderror
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

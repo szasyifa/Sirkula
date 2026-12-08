@@ -1,3 +1,4 @@
+{{-- Halaman pencatatan mutasi barang masuk/keluar inventaris --}}
 @extends('layouts.app')
 
 @section('title', 'Catat Mutasi Barang — Sirkula')
@@ -13,6 +14,7 @@
 
     <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <form method="POST" action="{{ route('inventory-mutations.store') }}" class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-7">
+            {{-- Token CSRF: memastikan permintaan mutasi stok dikirim dari formulir aplikasi --}}
             @csrf
             <h2 class="text-[16px] font-semibold text-[#1F2D27]">Detail pergerakan barang</h2>
 
@@ -180,7 +182,10 @@
             </div>
         </div>
     </div>
+@endsection
 
+{{-- Script pengaturan toggle barang masuk/keluar dan pratinjau sisa stok otomatis --}}
+@push('scripts')
     <script>
         (function () {
             const typeInput = document.getElementById('mutation_type');
@@ -256,5 +261,5 @@
             syncUI();
         })();
     </script>
-@endsection
+@endpush
 

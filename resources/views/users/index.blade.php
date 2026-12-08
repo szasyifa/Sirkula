@@ -1,3 +1,4 @@
+{{-- Halaman daftar dan filter akun pengguna --}}
 @extends('layouts.app')
 
 @section('title', 'Pengguna — Sirkula')
@@ -17,11 +18,8 @@
         </a>
     </div>
 
-    @if (session('user_added'))
-        <div class="mt-5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-3 text-[13px] text-[#2E5244]">
-            ✓ {{ session('user_added') }}
-        </div>
-    @endif
+    {{-- Notifikasi flash saat pengguna baru berhasil ditambahkan --}}
+    <x-alert session="user_added" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-white border border-[#E5E1D5] rounded-2xl p-6">
@@ -43,6 +41,7 @@
         </div>
     </div>
 
+    {{-- Filter data pengguna berdasarkan peran dan rayon --}}
     <form method="GET" action="{{ route('users.index') }}" class="mt-5 flex flex-wrap items-center gap-3">
         <a href="{{ route('users.index', array_filter(['rayon_id' => $rayonId])) }}" class="rounded-xl px-5 py-2.5 text-[13px] font-medium transition {{ $role === 'all' ? 'bg-[#2E5244] text-white' : 'bg-white border border-[#DCD7C9] text-[#1F2D27] hover:bg-[#F6F2E7]' }}">
             Semua peran
@@ -82,6 +81,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                    {{-- Looping daftar pengguna beserta pagination --}}
                     @forelse ($users as $item)
                         <tr>
                             <td class="py-3.5 px-4 font-medium text-[#1F2D27]">{{ $item->name }}</td>

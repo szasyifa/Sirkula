@@ -1,3 +1,4 @@
+{{-- Halaman utama dashboard untuk petugas piket harian --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Petugas — Sirkula')
@@ -48,6 +49,7 @@
         </div>
     </div>
 
+    {{-- Daftar transaksi setoran terbaru dan panel pintasan akses petugas --}}
     <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-6">
             <div class="flex items-center justify-between gap-4">

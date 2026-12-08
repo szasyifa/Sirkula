@@ -1,3 +1,4 @@
+{{-- Halaman laporan rekapitulasi setoran sampah per rayon dan kategori --}}
 @extends('layouts.app')
 
 @section('title', 'Laporan — Sirkula')
@@ -11,6 +12,7 @@
         </p>
     </div>
 
+    {{-- Filter periode bulan laporan --}}
     <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-4">
             <form method="GET" action="{{ route('reports.index') }}">
@@ -115,6 +117,7 @@
         </div>
     </div>
 
+    {{-- Tabel ringkasan kontribusi yang dikelompokkan per kategori sampah --}}
     <div class="mt-5 bg-white border border-[#E5E1D5] rounded-2xl p-6">
         <h2 class="text-[15.5px] font-semibold text-[#1F2D27]">Ringkasan per kategori sampah</h2>
 

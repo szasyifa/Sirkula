@@ -1,3 +1,4 @@
+{{-- Halaman detail akun pengguna beserta riwayat setoran siswa --}}
 @extends('layouts.app')
 
 @section('title', $user->name.' — Sirkula')
@@ -22,11 +23,8 @@
         </div>
     </div>
 
-    @if (session('status'))
-        <div class="mt-5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-3 text-[13px] text-[#2E5244]">
-            ✓ {{ session('status') }}
-        </div>
-    @endif
+    {{-- Notifikasi flash saat pembaruan data akun berhasil --}}
+    <x-alert session="status" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-[#2E5244] text-white rounded-2xl p-6">
@@ -45,6 +43,7 @@
         </div>
     </div>
 
+    {{-- Tautan ledger, pencapaian, dan riwayat setoran khusus akun siswa --}}
     @if ($user->role === 'siswa')
         <div class="mt-5 flex flex-wrap gap-3">
             <a href="{{ route('eco-ledgers.index', ['user_id' => $user->id]) }}" class="rounded-xl border border-[#DCD7C9] bg-white hover:bg-[#F6F2E7] px-5 py-2.5 text-[13px] font-medium text-[#1F2D27]">

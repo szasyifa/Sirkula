@@ -4,6 +4,7 @@
 @section('breadcrumb', 'Pencapaian')
 
 @section('content')
+{{-- Menentukan hak akses tampilan pengelola untuk beralih antar siswa --}}
 @php
     $isManager = auth()->user()->role === 'admin';
 @endphp
@@ -53,6 +54,7 @@
             </div>
         </div>
 
+        {{-- Grid kartu lencana pencapaian beserta perhitungan sisa poin --}}
         <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
             @foreach ($achievements as $index => $achievement)
                 @php

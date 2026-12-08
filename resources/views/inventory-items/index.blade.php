@@ -1,3 +1,4 @@
+{{-- Halaman utama daftar stok barang inventaris --}}
 @extends('layouts.app')
 
 @section('title', 'Inventaris Barang — Sirkula')
@@ -17,11 +18,8 @@
         </a>
     </div>
 
-    @if (session('status'))
-        <div class="mt-5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-3 text-[13px] text-[#2E5244]">
-            ✓ {{ session('status') }}
-        </div>
-    @endif
+    {{-- Notifikasi flash saat barang atau mutasi baru berhasil disimpan --}}
+    <x-alert session="status" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-white border border-[#E5E1D5] rounded-2xl p-6">
@@ -78,6 +76,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                    {{-- Looping daftar barang inventaris beserta indikator status stok minimum --}}
                     @forelse ($items as $item)
                         @php $isLow = $item->stock < $item->minimum_stock; @endphp
                         <tr>

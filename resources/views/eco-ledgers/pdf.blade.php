@@ -1,3 +1,4 @@
+{{-- Template HTML khusus ekspor PDF laporan eco ledger murid (standalone tanpa layout app) --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -190,6 +191,7 @@
         </tr>
     </table>
 
+    {{-- Tabel rekap setoran yang dikelompokkan per kategori sampah --}}
     <div class="section-title">Rekap Setoran Per Kategori</div>
     <table class="data-table">
         <thead>
@@ -227,6 +229,7 @@
         </tbody>
     </table>
 
+    {{-- Tabel daftar riwayat perubahan poin eco ledger murid --}}
     <div class="section-title">Riwayat Eco Ledger</div>
     <table class="data-table">
         <thead>

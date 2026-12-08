@@ -1,9 +1,11 @@
+{{-- Halaman detail bukti pencatatan mutasi barang inventaris --}}
 @extends('layouts.app')
 
 @section('title', 'Mutasi Berhasil Dicatat — Sirkula')
 @section('breadcrumb', 'Inventaris')
 
 @section('content')
+{{-- Kode referensi mutasi dan informasi unit barang --}}
 @php
     $code = 'INV-'.$inventoryMutation->mutated_at->format('ymd').'-'.str_pad((string) $inventoryMutation->id, 3, '0', STR_PAD_LEFT);
     $unit = $inventoryMutation->item->unit;
@@ -66,6 +68,7 @@
             </div>
         </div>
 
+        {{-- Panel ringkasan perubahan stok sebelum dan sesudah mutasi --}}
         <div class="lg:col-span-4 bg-[#2E5244] text-white rounded-2xl p-6">
             <p class="text-[10.5px] font-semibold tracking-[0.12em] uppercase text-[#C3D6CE]">
                 STOK {{ strtoupper($inventoryMutation->item->name) }}

@@ -52,6 +52,7 @@
         </div>
     </div>
 
+    {{-- Ringkasan setoran terakhir dan progres pencapaian berikutnya --}}
     <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 bg-white border border-[#E5E1D5] rounded-2xl p-7 flex flex-col justify-between">
             <div>
@@ -93,6 +94,7 @@
         <div class="lg:col-span-5 bg-white border border-[#E5E1D5] rounded-2xl p-7 flex flex-col justify-between">
             <div>
                 @if ($nextAchievement)
+                    {{-- Menghitung sisa poin dan persentase progres menuju target lencana berikutnya --}}
                     @php
                         $remaining = max($nextAchievement->required_points - $user->total_points, 0);
                         $progress = $nextAchievement->required_points > 0

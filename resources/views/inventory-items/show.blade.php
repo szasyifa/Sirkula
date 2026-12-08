@@ -1,3 +1,4 @@
+{{-- Halaman detail barang inventaris dan riwayat mutasinya --}}
 @extends('layouts.app')
 
 @section('title', $inventoryItem->name.' — Sirkula')
@@ -27,11 +28,8 @@
         </div>
     </div>
 
-    @if (session('status'))
-        <div class="mt-5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-3 text-[13px] text-[#2E5244]">
-            ✓ {{ session('status') }}
-        </div>
-    @endif
+    {{-- Notifikasi flash saat perubahan detail barang berhasil disimpan --}}
+    <x-alert session="status" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-[#2E5244] text-white rounded-2xl p-6">
@@ -66,6 +64,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
+                    {{-- Looping riwayat keluar/masuk barang --}}
                     @forelse ($inventoryItem->mutations as $mutation)
                         <tr>
                             <td class="py-3.5 px-4 text-[#1F2D27]">{{ $mutation->mutated_at->translatedFormat('d M • H.i') }}</td>
