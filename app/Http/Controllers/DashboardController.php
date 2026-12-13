@@ -14,9 +14,13 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user()->load('rayon');
+        $user = $request->user()->load(['rayon', 'rombel']);
 
         if ($user->role === 'siswa') {
+            if ($user->isScheduledOfficerToday()) {
+                return $this->petugasDashboard($user);
+            }
+
             return $this->siswaDashboard($user);
         }
 
@@ -24,8 +28,8 @@ class DashboardController extends Controller
             return $this->pembimbingDashboard($user);
         }
 
-        if ($user->role === 'petugas') {
-            return $this->petugasDashboard($user);
+        if ($user->role === 'guru') {
+            return redirect()->route('weekly-rombel-schedules.index');
         }
 
         return $this->adminDashboard($user);
@@ -117,7 +121,7 @@ class DashboardController extends Controller
         $recentMutationsCount = InventoryMutation::whereDate('mutated_at', today())->count();
 
         $recentTransactions = WasteTransaction::active()
-            ->with(['student', 'rayon', 'wasteCategory'])
+            ->with(['student.rombel', 'rayon', 'wasteCategory'])
             ->latest('deposited_at')
             ->latest('id')
             ->limit(5)

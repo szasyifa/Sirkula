@@ -12,11 +12,11 @@ class AchievementController extends Controller
     {
         $authUser = $request->user();
 
-        if (in_array($authUser->role, ['siswa', 'petugas'], true)) {
-            $selectedUser = $authUser->load('rayon');
+        if ($authUser->role === 'siswa') {
+            $selectedUser = $authUser->load(['rayon', 'rombel']);
             $selectableStudents = collect();
         } elseif ($authUser->role === 'pembimbing') {
-            $selectableStudents = User::with('rayon')
+            $selectableStudents = User::with(['rayon', 'rombel'])
                 ->where('role', 'siswa')
                 ->where('rayon_id', $authUser->rayon_id)
                 ->orderByDesc('total_points')
@@ -26,7 +26,7 @@ class AchievementController extends Controller
             $selectedUser = $selectableStudents->firstWhere('id', (int) $request->query('user_id'))
                 ?? $selectableStudents->first();
         } else {
-            $selectableStudents = User::with('rayon')
+            $selectableStudents = User::with(['rayon', 'rombel'])
                 ->where('role', 'siswa')
                 ->orderByDesc('total_points')
                 ->orderBy('name')

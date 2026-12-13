@@ -28,16 +28,8 @@
 
             <div>
                 <label for="email" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Email</label>
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value="{{ old('email') }}"
-                    placeholder="nama@smkwikrama.sch.id"
-                    autocomplete="email"
-                    required
-                    class="w-full rounded-xl border @error('email') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-white px-4 py-2.5 text-[14px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                >
+                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="nama@smkwikrama.sch.id" autocomplete="email" required
+                    class="w-full rounded-xl border @error('email') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-white px-4 py-2.5 text-[14px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                 @error('email')
                     <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
                 @enderror
@@ -45,15 +37,8 @@
 
             <div>
                 <label for="password" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Kata sandi</label>
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="Masukkan kata sandi"
-                    autocomplete="current-password"
-                    required
-                    class="w-full rounded-xl border @error('password') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-white px-4 py-2.5 text-[14px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                >
+                <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required
+                    class="w-full rounded-xl border @error('password') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-white px-4 py-2.5 text-[14px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                 @error('password')
                     <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
                 @enderror

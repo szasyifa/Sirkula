@@ -1,4 +1,4 @@
-{{-- Halaman pencatatan setoran sampah baru oleh admin/petugas --}}
+{{-- Halaman formulir pencatatan setoran sampah baru --}}
 @extends('layouts.app')
 
 @section('title', 'Catat Setoran Sampah — Sirkula')
@@ -18,13 +18,13 @@
         <span class="text-[#66736C]">02 Bukti &amp; dampak</span>
     </div>
 
-    {{-- Menyiapkan label awal siswa jika ada input lama atau siswa terpilih dari query parameter --}}
     @php
         $initialStudentLabel = old('student_query');
         if (! $initialStudentLabel && $selectedStudent) {
             $initialStudentLabel = implode(' • ', [
                 $selectedStudent->name,
                 $selectedStudent->nis ?? '—',
+                $selectedStudent->rombel?->name ?? '—',
                 $selectedStudent->rayon?->name ?? '—',
             ]);
         }
@@ -33,28 +33,75 @@
     <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <form method="POST" action="{{ route('waste-transactions.store') }}"
             class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-7">
-            {{-- Token CSRF: kunci agar data setoran dapat diproses oleh controller --}}
+            {{-- Token CSRF: kunci agar data formulir dapat diproses controller --}}
             @csrf
             <h2 class="text-[16px] font-semibold text-[#1F2D27]">Informasi setoran</h2>
             <p class="mt-1 text-[13px] text-[#66736C]">Pastikan sampah sudah dipilah dan ditimbang.</p>
 
             <div class="mt-5 pt-5 border-t border-[#ECE8DC] space-y-5">
+                {{-- Pencarian & pemilihan siswa tunggal yang datanya langsung diambil dari database --}}
                 <div class="relative">
-                    <label for="student_search" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Siswa (ketik
-                        nama atau NIS)</label>
-                    <input type="hidden" id="student_id" name="student_id" value="{{ old('student_id') }}">
-                    <input type="text" id="student_search" name="student_query" value="{{ $initialStudentLabel }}"
-                        placeholder="Ketik nama atau NIS siswa..." autocomplete="off" required
-                        class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
-                    <div id="student-suggestions"
-                        class="hidden absolute z-20 left-0 right-0 mt-1.5 rounded-xl border border-[#DCD7C9] bg-white shadow-sm max-h-60 overflow-y-auto divide-y divide-[#ECE8DC]">
+                    <label for="student_search" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Siswa (pilih dari daftar atau ketik nama / NIS)</label>
+                    <input type="hidden" id="student_id" name="student_id" value="{{ old('student_id', $selectedStudent?->id) }}">
+
+                    <div class="relative">
+                        <input type="text" id="student_search" name="student_query" value="{{ $initialStudentLabel }}"
+                            placeholder="{{ $students->isEmpty() ? 'Belum ada siswa tersedia di database' : 'Klik untuk memilih atau ketik nama / NIS siswa...' }}"
+                            autocomplete="off" required
+                            class="w-full rounded-xl border @error('student_query') border-[#8E3A32] @else border-[#DCD7C9] @enderror bg-[#FCFBF7] px-4 py-3 pr-10 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
+                        <button type="button" id="student-dropdown-toggle" aria-label="Tampilkan daftar siswa"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-[#66736C] hover:text-[#1F2D27] cursor-pointer px-1">
+                            ▾
+                        </button>
                     </div>
+
+                    <div id="student-suggestions"
+                        class="hidden absolute z-20 left-0 right-0 mt-1.5 rounded-xl border border-[#DCD7C9] bg-white shadow-lg max-h-64 overflow-y-auto divide-y divide-[#ECE8DC]">
+                        @forelse ($students as $student)
+                            @php
+                                $nis = $student->nis ?? '—';
+                                $rombelName = $student->rombel?->name ?? '—';
+                                $rayonName = $student->rayon?->name ?? '—';
+                                $label = "{$student->name} • {$nis} • {$rombelName} • {$rayonName}";
+                            @endphp
+                            <button type="button"
+                                data-student-option
+                                data-id="{{ $student->id }}"
+                                data-name="{{ $student->name }}"
+                                data-nis="{{ $nis }}"
+                                data-rombel="{{ $rombelName }}"
+                                data-rayon="{{ $rayonName }}"
+                                data-points="{{ $student->total_points }}"
+                                data-label="{{ $label }}"
+                                data-search="{{ strtolower($student->name.' '.$nis.' '.$rombelName.' '.$rayonName) }}"
+                                class="w-full text-left px-4 py-3 hover:bg-[#F6F2E7] transition cursor-pointer flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-[13.5px] font-medium text-[#1F2D27]">{{ $student->name }}</div>
+                                    <div class="text-[11.5px] text-[#66736C] mt-0.5">NIS {{ $nis }} • {{ number_format($student->total_points, 0, ',', '.') }} poin</div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="px-2.5 py-1 rounded-md bg-[#E6EFEB] text-[11px] font-medium text-[#2E5244]">{{ $rombelName }}</span>
+                                    <span class="px-2.5 py-1 rounded-md bg-[#F2EDE0] text-[11px] font-medium text-[#5D6B64]">{{ $rayonName }}</span>
+                                </div>
+                            </button>
+                        @empty
+                            <div class="px-4 py-3 text-[12.5px] text-[#66736C]">Belum ada siswa terdaftar di database.</div>
+                        @endforelse
+
+                        <div id="student-empty-filter" class="hidden px-4 py-3 text-[12.5px] text-[#66736C]">
+                            Siswa tidak ditemukan.
+                        </div>
+                    </div>
+
+                    @error('student_query')
+                        <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+                    @enderror
 
                     <div id="selected-student-summary"
                         class="{{ $selectedStudent ? '' : 'hidden' }} mt-2.5 rounded-xl border border-[#CBDAD3] bg-[#E6EFEB] px-4 py-2.5 text-[12.5px] text-[#2E5244]">
                         @if ($selectedStudent)
                             Siswa terpilih: <strong>{{ $selectedStudent->name }}</strong> • NIS
-                            {{ $selectedStudent->nis ?? '—' }} • Rayon {{ $selectedStudent->rayon?->name ?? '—' }}
+                            {{ $selectedStudent->nis ?? '—' }} • Rombel {{ $selectedStudent->rombel?->name ?? '—' }} • Rayon {{ $selectedStudent->rayon?->name ?? '—' }}
                             ({{ number_format($selectedStudent->total_points, 0, ',', '.') }} poin)
                         @endif
                     </div>
@@ -96,7 +143,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Petugas</label>
+                        <label class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Pencatat</label>
                         <input type="text" value="{{ auth()->user()->name }}" readonly
                             class="w-full rounded-xl border border-[#DCD7C9] bg-[#F6F4EC] px-4 py-3 text-[13.5px] text-[#5D6B64]">
                     </div>
@@ -141,8 +188,8 @@
             <div class="bg-[#E6EFEB] border border-[#D4E1DB] rounded-2xl p-6">
                 <h3 class="text-[14px] font-semibold text-[#1F2D27]">Sebelum menyimpan</h3>
                 <ol class="mt-4 space-y-2.5 text-[12.5px] text-[#394841]">
-                    <li class="flex gap-3"><span class="text-[#2E5244] font-medium">01</span><span>Pilih siswa dari daftar
-                            saran atau ketik NIS persis.</span></li>
+                    <li class="flex gap-3"><span class="text-[#2E5244] font-medium">01</span><span>Pilih nama siswa dari
+                            daftar yang tersedia atau ketik nama / NIS.</span></li>
                     <li class="flex gap-3"><span class="text-[#2E5244] font-medium">02</span><span>Gunakan berat/volume
                             tanpa wadah.</span></li>
                     <li class="flex gap-3"><span class="text-[#2E5244] font-medium">03</span><span>Pastikan kategori sudah
@@ -153,102 +200,95 @@
     </div>
 @endsection
 
-{{-- Script autocomplete pencarian siswa dan kalkulasi otomatis estimasi poin & karbon --}}
+{{-- Script penyaringan daftar siswa langsung dari DOM dan kalkulasi estimasi poin & karbon --}}
 @push('scripts')
     <script>
         (function() {
-            const searchUrl = @json(route('waste-transactions.students.search'));
             const studentIdInput = document.getElementById('student_id');
             const studentSearchInput = document.getElementById('student_search');
+            const dropdownToggle = document.getElementById('student-dropdown-toggle');
             const suggestionsBox = document.getElementById('student-suggestions');
             const selectedSummary = document.getElementById('selected-student-summary');
+            const emptyFilterMsg = document.getElementById('student-empty-filter');
+            const optionButtons = Array.from(document.querySelectorAll('[data-student-option]'));
 
-            let searchTimer = null;
+            function filterAndShowSuggestions(query) {
+                if (!suggestionsBox) return;
+                const q = query.trim().toLowerCase();
+                let visibleCount = 0;
 
-            function hideSuggestions() {
-                suggestionsBox.classList.add('hidden');
-                suggestionsBox.innerHTML = '';
+                optionButtons.forEach((btn) => {
+                    const haystack = btn.dataset.search || '';
+                    const isMatch = q === '' || haystack.includes(q);
+                    btn.classList.toggle('hidden', !isMatch);
+                    if (isMatch) visibleCount++;
+                });
+
+                if (emptyFilterMsg) {
+                    emptyFilterMsg.classList.toggle('hidden', visibleCount > 0 || optionButtons.length === 0);
+                }
+
+                suggestionsBox.classList.remove('hidden');
             }
 
-            function selectStudent(student) {
-                studentIdInput.value = String(student.id);
-                studentSearchInput.value = student.label;
-                selectedSummary.innerHTML = '';
+            function hideSuggestions() {
+                if (suggestionsBox) {
+                    suggestionsBox.classList.add('hidden');
+                }
+            }
 
+            function selectStudent(btn) {
+                studentIdInput.value = btn.dataset.id || '';
+                studentSearchInput.value = btn.dataset.label || '';
+
+                selectedSummary.innerHTML = '';
                 const prefix = document.createTextNode('Siswa terpilih: ');
                 const strong = document.createElement('strong');
-                strong.textContent = student.name;
+                strong.textContent = btn.dataset.name || '';
+                const points = Number(btn.dataset.points || '0').toLocaleString('id-ID');
                 const suffix = document.createTextNode(
-                    ` • NIS ${student.nis} • Rayon ${student.rayon_name} (${Number(student.total_points).toLocaleString('id-ID')} poin)`
-                    );
+                    ` • NIS ${btn.dataset.nis || '—'} • Rombel ${btn.dataset.rombel || '—'} • Rayon ${btn.dataset.rayon || '—'} (${points} poin)`
+                );
                 selectedSummary.append(prefix, strong, suffix);
                 selectedSummary.classList.remove('hidden');
 
                 hideSuggestions();
             }
 
-            function renderSuggestions(items) {
-                suggestionsBox.innerHTML = '';
-
-                if (!Array.isArray(items) || items.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'px-4 py-3 text-[12.5px] text-[#66736C]';
-                    empty.textContent = 'Siswa tidak ditemukan.';
-                    suggestionsBox.appendChild(empty);
-                    suggestionsBox.classList.remove('hidden');
-                    return;
-                }
-
-                items.forEach((student) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className =
-                        'w-full text-left px-4 py-2.5 text-[13px] text-[#1F2D27] hover:bg-[#F6F2E7] transition cursor-pointer';
-                    btn.textContent = student.label;
-                    btn.addEventListener('click', () => selectStudent(student));
-                    suggestionsBox.appendChild(btn);
-                });
-
-                suggestionsBox.classList.remove('hidden');
-            }
-
-            async function fetchStudents(query) {
-                try {
-                    const res = await fetch(`${searchUrl}?q=${encodeURIComponent(query)}`, {
-                        headers: {
-                            'Accept': 'application/json'
-                        },
-                    });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    renderSuggestions(data);
-                } catch (_) {
-                    hideSuggestions();
-                }
-            }
+            optionButtons.forEach((btn) => {
+                btn.addEventListener('click', () => selectStudent(btn));
+            });
 
             if (studentSearchInput) {
+                studentSearchInput.addEventListener('focus', () => {
+                    filterAndShowSuggestions(studentIdInput.value ? '' : studentSearchInput.value);
+                });
+
                 studentSearchInput.addEventListener('input', () => {
                     studentIdInput.value = '';
                     selectedSummary.classList.add('hidden');
-
-                    clearTimeout(searchTimer);
-                    const q = studentSearchInput.value.trim();
-                    searchTimer = setTimeout(() => fetchStudents(q), 150);
+                    filterAndShowSuggestions(studentSearchInput.value);
                 });
+            }
 
-                studentSearchInput.addEventListener('focus', () => {
-                    if (!studentIdInput.value) {
-                        fetchStudents(studentSearchInput.value.trim());
-                    }
-                });
-
-                document.addEventListener('click', (event) => {
-                    if (!suggestionsBox.contains(event.target) && event.target !== studentSearchInput) {
+            if (dropdownToggle) {
+                dropdownToggle.addEventListener('click', () => {
+                    if (suggestionsBox.classList.contains('hidden')) {
+                        filterAndShowSuggestions(studentIdInput.value ? '' : studentSearchInput.value);
+                        studentSearchInput.focus();
+                    } else {
                         hideSuggestions();
                     }
                 });
             }
+
+            document.addEventListener('click', (event) => {
+                if (suggestionsBox && !suggestionsBox.contains(event.target)
+                    && event.target !== studentSearchInput
+                    && event.target !== dropdownToggle) {
+                    hideSuggestions();
+                }
+            });
 
             const categorySelect = document.getElementById('waste_category_id');
             const weightInput = document.getElementById('weight');

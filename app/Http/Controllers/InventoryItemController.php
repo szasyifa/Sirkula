@@ -13,8 +13,12 @@ class InventoryItemController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $items = InventoryItem::with('category')->orderBy('id')->get();
         $categoryCount = InventoryCategory::count();
         $lowStockItems = $items->filter(fn (InventoryItem $item) => $item->stock < $item->minimum_stock)->values();
@@ -81,8 +85,12 @@ class InventoryItemController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(InventoryItem $inventoryItem)
+    public function show(Request $request, InventoryItem $inventoryItem)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $inventoryItem->load([
             'category',
             'mutations' => fn ($q) => $q->with(['rayon', 'officer'])->latest('mutated_at')->latest('id'),

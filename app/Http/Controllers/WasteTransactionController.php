@@ -22,6 +22,7 @@ class WasteTransactionController extends Controller
      */
     public function index(Request $request)
     {
+        $this->ensureCanRecord($request);
         $search = trim((string) $request->query('search', ''));
         $rayonId = $request->query('rayon_id', 'all');
         $month = (string) $request->query('month', '');
@@ -33,7 +34,7 @@ class WasteTransactionController extends Controller
             $month = $months->first();
         }
 
-        $query = WasteTransaction::with(['student', 'rayon', 'wasteCategory', 'officer'])
+        $query = WasteTransaction::with(['student.rombel', 'rayon', 'wasteCategory', 'officer'])
             ->forMonth($month)
             ->latest('deposited_at')
             ->latest('id');
@@ -84,10 +85,11 @@ class WasteTransactionController extends Controller
      */
     public function searchStudents(Request $request): JsonResponse
     {
+        $this->ensureCanRecord($request);
         $keyword = trim((string) $request->query('q', ''));
         $escaped = $this->escapeLike($keyword);
 
-        $students = User::with('rayon')
+        $students = User::with(['rayon', 'rombel'])
             ->where('role', 'siswa')
             ->whereNotNull('rayon_id')
             ->where('id', '!=', $request->user()->id)
@@ -103,14 +105,16 @@ class WasteTransactionController extends Controller
             ->map(function (User $student) {
                 $nis = $student->nis ?? '—';
                 $rayonName = $student->rayon?->name ?? '—';
+                $rombelName = $student->rombel?->name ?? '—';
 
                 return [
                     'id' => $student->id,
                     'name' => $student->name,
                     'nis' => $nis,
                     'rayon_name' => $rayonName,
+                    'rombel_name' => $rombelName,
                     'total_points' => $student->total_points,
-                    'label' => "{$student->name} • {$nis} • {$rayonName}",
+                    'label' => "{$student->name} • {$nis} • {$rombelName} • {$rayonName}",
                 ];
             });
 
@@ -122,23 +126,21 @@ class WasteTransactionController extends Controller
      */
     public function create(Request $request)
     {
-        $categories = WasteCategory::orderBy('id')->get();
+        $this->ensureCanRecord($request);
+        $categories = WasteCategory::whereIn('name', ['Cangkang telur', 'Minyak jelantah'])->orderBy('id')->get();
+        $students = User::with(['rayon', 'rombel'])
+            ->where('role', 'siswa')
+            ->whereNotNull('rayon_id')
+            ->where('id', '!=', $request->user()->id)
+            ->orderBy('name')
+            ->get();
 
         $oldStudentId = old('student_id');
-        $selectedStudent = null;
-        if ($oldStudentId) {
-            $candidate = User::with('rayon')
-                ->where('role', 'siswa')
-                ->whereNotNull('rayon_id')
-                ->where('id', '!=', $request->user()->id)
-                ->find((int) $oldStudentId);
+        $selectedStudent = $oldStudentId
+            ? $students->firstWhere('id', (int) $oldStudentId)
+            : null;
 
-            if ($candidate) {
-                $selectedStudent = $candidate;
-            }
-        }
-
-        return view('waste-transactions.create', compact('categories', 'selectedStudent'));
+        return view('waste-transactions.create', compact('categories', 'students', 'selectedStudent'));
     }
 
     /**
@@ -146,6 +148,7 @@ class WasteTransactionController extends Controller
      */
     public function store(Request $request)
     {
+        $this->ensureCanRecord($request);
         $validated = $request->validate([
             'student_id' => ['nullable', 'integer'],
             'student_query' => ['nullable', 'string', 'max:255'],
@@ -159,6 +162,12 @@ class WasteTransactionController extends Controller
             $validated['student_id'] ?? null,
             $validated['student_query'] ?? null
         );
+
+        if (! in_array(WasteCategory::findOrFail($validated['waste_category_id'])->name, ['Cangkang telur', 'Minyak jelantah'], true)) {
+            throw ValidationException::withMessages([
+                'waste_category_id' => 'Kategori setoran hanya cangkang telur atau minyak jelantah.',
+            ]);
+        }
 
         $transaction = DB::transaction(function () use ($validated, $request, $student) {
             $lockedStudent = User::lockForUpdate()->findOrFail($student->id);
@@ -275,7 +284,14 @@ class WasteTransactionController extends Controller
     {
         $user = $request->user();
 
-        if ($user->role === 'siswa' && $wasteTransaction->student_id !== $user->id) {
+        if (! $user->hasOperationalAccess()
+            && $user->role === 'siswa'
+            && $wasteTransaction->student_id !== $user->id
+            && $wasteTransaction->officer_id !== $user->id) {
+            abort(403);
+        }
+
+        if ($user->role === 'guru') {
             abort(403);
         }
 
@@ -283,7 +299,7 @@ class WasteTransactionController extends Controller
             abort(403);
         }
 
-        $wasteTransaction->load(['student.rayon', 'rayon', 'wasteCategory', 'officer']);
+        $wasteTransaction->load(['student.rayon', 'student.rombel', 'rayon', 'wasteCategory', 'officer']);
 
         return view('waste-transactions.show', compact('wasteTransaction'));
     }
@@ -315,7 +331,7 @@ class WasteTransactionController extends Controller
     private function resolveEligibleStudent(User $actor, mixed $studentId, ?string $studentQuery): User
     {
         if (! empty($studentId)) {
-            $student = User::with('rayon')->find((int) $studentId);
+            $student = User::with(['rayon', 'rombel'])->find((int) $studentId);
         } else {
             $trimmedQuery = trim((string) $studentQuery);
 
@@ -325,7 +341,7 @@ class WasteTransactionController extends Controller
                 ]);
             }
 
-            $matches = User::with('rayon')->where('nis', $trimmedQuery)->get();
+            $matches = User::with(['rayon', 'rombel'])->where('nis', $trimmedQuery)->get();
 
             if ($matches->count() !== 1) {
                 throw ValidationException::withMessages([
@@ -338,11 +354,18 @@ class WasteTransactionController extends Controller
 
         if (! $student || $student->role !== 'siswa' || $student->rayon_id === null || $student->id === $actor->id) {
             throw ValidationException::withMessages([
-                'student_query' => 'Pilih siswa dari daftar saran.',
+                'student_query' => 'Pilih siswa dari daftar yang tersedia.',
             ]);
         }
 
         return $student;
+    }
+
+    private function ensureCanRecord(Request $request): void
+    {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
     }
 
     private function escapeLike(string $value): string

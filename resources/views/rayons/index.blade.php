@@ -1,4 +1,3 @@
-{{-- Halaman daftar dan peringkat poin kolektif seluruh rayon --}}
 @extends('layouts.app')
 
 @section('title', 'Rayon — Sirkula')
@@ -34,7 +33,6 @@
         </div>
     </div>
 
-    {{-- Kartu daftar rayon beserta pembimbing dan persentase progres poin --}}
     <div class="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         @foreach ($rayons as $index => $item)
             @php

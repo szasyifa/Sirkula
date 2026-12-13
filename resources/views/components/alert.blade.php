@@ -1,4 +1,3 @@
-{{-- Komponen notifikasi flash session maupun ringkasan error validasi --}}
 @props([
     'session' => null,
     'type' => 'success',

@@ -1,4 +1,3 @@
-{{-- Halaman formulir ubah detail dan batas minimum stok barang --}}
 @extends('layouts.app')
 
 @section('title', 'Ubah Barang — Sirkula')
@@ -16,7 +15,6 @@
     </div>
 
     <form method="POST" action="{{ route('inventory-items.update', $inventoryItem) }}" class="mt-7 max-w-2xl bg-white border border-[#E5E1D5] rounded-2xl p-7 space-y-5">
-        {{-- Token CSRF dan spoofing HTTP PUT untuk memperbarui barang inventaris --}}
         @csrf
         @method('PUT')
         <div>

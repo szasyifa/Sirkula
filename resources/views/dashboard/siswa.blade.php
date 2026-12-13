@@ -7,7 +7,7 @@
     <div>
         <h1 class="font-serif text-[34px] leading-tight text-[#1F2D27]">Dashboard siswa</h1>
         <p class="mt-1.5 text-[14px] text-[#66736C]">
-            Halo, {{ explode(' ', $user->name)[0] }}. Berikut ringkasan setoran dan poinmu.
+            Halo, {{ explode(' ', $user->name)[0] }} ({{ $user->rombel?->name ?? '—' }} • Rayon {{ $rayon?->name ?? '—' }}). Berikut ringkasan setoran dan poinmu.
         </p>
     </div>
 
@@ -36,13 +36,13 @@
         <div class="lg:col-span-5 bg-[#F2EDE0] border border-[#E5E1D5] rounded-2xl p-7 flex flex-col justify-between">
             <div>
                 <p class="text-[10.5px] font-semibold tracking-[0.12em] uppercase text-[#2E5244]">
-                    RAYON {{ strtoupper($rayon?->name ?? '—') }}
+                    ROMBEL {{ strtoupper($user->rombel?->name ?? '—') }}
                 </p>
                 <div class="mt-3 font-serif text-[34px] leading-tight text-[#1F2D27]">
                     {{ number_format($rayonPoints, 0, ',', '.') }} poin bersama
                 </div>
                 <p class="mt-2.5 text-[13px] text-[#5D6B64]">
-                    {{ $rayonStudentCount }} siswa • Pembimbing: {{ $rayon?->pembimbing?->name ?? '—' }}
+                    Rayon {{ $rayon?->name ?? '—' }} • {{ $rayonStudentCount }} siswa • Pembimbing: {{ $rayon?->pembimbing?->name ?? '—' }}
                 </p>
             </div>
 
@@ -137,7 +137,7 @@
     </div>
 
     <p class="mt-6 text-[12.5px] text-[#66736C]">
-        Setoran dicatat oleh petugas. Kamu dapat melihat bukti, jejak poin, dan pencapaianmu di sini.
+        Setoran hanya menerima cangkang telur dan minyak jelantah. Saat rombelmu bertugas, kamu dapat mencatat setoran untuk teman satu rombel.
     </p>
 @endsection
 

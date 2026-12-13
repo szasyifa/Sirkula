@@ -1,18 +1,20 @@
 {{-- Komponen bilah atas (navbar) yang menampilkan breadcrumb halaman, tanggal, dan lencana peran --}}
 @php
     $authUser = auth()->user();
+    $isScheduledOfficer = $authUser->isScheduledOfficerToday();
 
     $roleBadge = [
         'admin' => 'Admin',
-        'petugas' => 'Petugas',
+        'guru' => 'Guru',
         'pembimbing' => 'Pembimbing',
-        'siswa' => 'Siswa',
+        'siswa' => $isScheduledOfficer ? 'Petugas' : 'Siswa',
     ];
 
-    $breadcrumbSpace = match ($authUser->role) {
-        'siswa' => 'Ruang siswa',
-        'pembimbing' => 'Ruang pembimbing',
-        'petugas' => 'Ruang petugas',
+    $breadcrumbSpace = match (true) {
+        $isScheduledOfficer => 'Ruang petugas',
+        $authUser->role === 'siswa' => 'Ruang siswa',
+        $authUser->role === 'pembimbing' => 'Ruang pembimbing',
+        $authUser->role === 'guru' => 'Ruang guru',
         default => 'Ruang pengelola',
     };
 @endphp

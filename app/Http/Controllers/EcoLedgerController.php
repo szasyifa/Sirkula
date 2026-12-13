@@ -28,7 +28,7 @@ class EcoLedgerController extends Controller
             abort(404);
         }
 
-        $selectedUser->load('rayon.pembimbing');
+        $selectedUser->load(['rayon.pembimbing', 'rombel']);
 
         $activeTransactions = $selectedUser->wasteTransactions()
             ->active()
@@ -84,15 +84,15 @@ class EcoLedgerController extends Controller
         $authUser = $request->user();
         $requestedUserId = $request->query('user_id');
 
-        if (in_array($authUser->role, ['siswa', 'petugas'], true)) {
+        if ($authUser->role === 'siswa') {
             if ($strictSelection && $requestedUserId !== null && (int) $requestedUserId !== $authUser->id) {
                 abort(403);
             }
 
-            $selectedUser = $authUser->load('rayon');
+            $selectedUser = $authUser->load(['rayon', 'rombel']);
             $selectableStudents = collect();
         } elseif ($authUser->role === 'pembimbing') {
-            $selectableStudents = User::with('rayon')
+            $selectableStudents = User::with(['rayon', 'rombel'])
                 ->where('role', 'siswa')
                 ->where('rayon_id', $authUser->rayon_id)
                 ->orderByDesc('total_points')
@@ -109,7 +109,7 @@ class EcoLedgerController extends Controller
                     ?? $selectableStudents->first();
             }
         } else {
-            $selectableStudents = User::with('rayon')
+            $selectableStudents = User::with(['rayon', 'rombel'])
                 ->where('role', 'siswa')
                 ->orderByDesc('total_points')
                 ->orderBy('name')

@@ -1,4 +1,3 @@
-{{-- Halaman formulir ubah data akun pengguna --}}
 @extends('layouts.app')
 
 @section('title', 'Ubah Pengguna — Sirkula')
@@ -8,8 +7,9 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <h1 class="font-serif text-[34px] leading-tight text-[#1F2D27]">Ubah pengguna</h1>
-            <p class="mt-1.5 text-[14px] text-[#66736C]">Perbarui profil, peran, atau keanggotaan rayon.</p>
+            <p class="mt-1.5 text-[14px] text-[#66736C]">Perbarui profil, peran, rayon, atau rombel siswa.</p>
         </div>
+
         <a href="{{ route('users.show', $user) }}" class="rounded-xl border border-[#DCD7C9] bg-white hover:bg-[#F6F2E7] px-5 py-2.5 text-[13px] font-medium text-[#1F2D27] transition">
             ← Kembali
         </a>
@@ -40,7 +40,7 @@
             <div>
                 <label for="role" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Peran</label>
                 <select id="role" name="role" required class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
-                    @foreach (['siswa' => 'Siswa', 'petugas' => 'Petugas', 'pembimbing' => 'Pembimbing', 'admin' => 'Admin'] as $val => $label)
+                    @foreach (['siswa' => 'Siswa', 'guru' => 'Guru', 'pembimbing' => 'Pembimbing', 'admin' => 'Admin'] as $val => $label)
                         <option value="{{ $val }}" {{ old('role', $user->role) === $val ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -56,6 +56,19 @@
                     @endforeach
                 </select>
             </div>
+        </div>
+
+        <div>
+            <label for="rombel_id" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Rombel / kelas siswa</label>
+            <select id="rombel_id" name="rombel_id" class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] focus:outline-none focus:border-[#2E5244]">
+                <option value="">Pilih rombel untuk akun siswa</option>
+                @foreach ($rombels as $rombel)
+                    <option value="{{ $rombel->id }}" {{ old('rombel_id', $user->rombel_id) == $rombel->id ? 'selected' : '' }}>{{ $rombel->name }}</option>
+                @endforeach
+            </select>
+            @error('rombel_id')
+                <small class="mt-1 block text-[12px] text-[#8E3A32]">{{ $message }}</small>
+            @enderror
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

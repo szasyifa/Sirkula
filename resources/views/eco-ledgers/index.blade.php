@@ -1,13 +1,11 @@
-{{-- Halaman catatan mutasi poin (Eco Ledger) per siswa beserta ekspor PDF --}}
 @extends('layouts.app')
 
 @section('title', 'Eco Ledger — Sirkula')
 @section('breadcrumb', 'Eco ledger')
 
 @section('content')
-{{-- Menentukan apakah pengguna hanya dapat melihat catatan poin pribadinya --}}
 @php
-    $isPersonalRole = in_array(auth()->user()->role, ['siswa', 'petugas'], true);
+    $isPersonalRole = auth()->user()->role === 'siswa';
 @endphp
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -28,7 +26,7 @@
                     <select name="user_id" onchange="this.form.submit()" class="rounded-xl border border-[#DCD7C9] bg-white px-4 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                         @foreach ($selectableStudents as $student)
                             <option value="{{ $student->id }}" {{ $selectedUser?->id === $student->id ? 'selected' : '' }}>
-                                {{ $student->name }} ({{ $student->rayon?->name ?? '—' }})
+                                {{ $student->name }} ({{ $student->rombel?->name ?? '—' }} • {{ $student->rayon?->name ?? '—' }})
                             </option>
                         @endforeach
                     </select>
@@ -36,10 +34,7 @@
             @endif
 
             @if ($selectedUser)
-                <a
-                    href="{{ route('eco-ledgers.export-pdf', ['user_id' => $selectedUser->id]) }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E5244] hover:bg-[#254337] text-white px-5 py-2.5 text-[13px] font-medium transition"
-                >
+                <a href="{{ route('eco-ledgers.export-pdf', ['user_id' => $selectedUser->id]) }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E5244] hover:bg-[#254337] text-white px-5 py-2.5 text-[13px] font-medium transition">
                     <span>↓ Export PDF</span>
                 </a>
             @endif
@@ -52,7 +47,7 @@
                 <p class="text-[10.5px] font-semibold tracking-[0.1em] uppercase text-[#C3D6CE]">PENGGUNA TERPILIH</p>
                 <div class="mt-2 font-serif text-[30px] leading-tight">{{ $selectedUser->name }}</div>
                 <p class="mt-2 text-[12px] text-[#D8E5DF]">
-                    {{ $selectedUser->rayon?->name ?? '—' }} • {{ $selectedUser->email }}
+                    {{ $selectedUser->rayon?->name ?? '—' }} • {{ $selectedUser->rombel?->name ?? '—' }} • {{ $selectedUser->email }}
                 </p>
             </div>
 
@@ -103,7 +98,6 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
-                        {{-- Looping seluruh entri riwayat perubahan poin pengguna terpilih --}}
                         @forelse ($ledgers as $entry)
                             <tr>
                                 <td class="py-3.5 px-4 font-medium text-[#1F2D27] whitespace-nowrap">

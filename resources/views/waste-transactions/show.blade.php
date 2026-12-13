@@ -1,11 +1,9 @@
-{{-- Halaman bukti detail transaksi setoran sampah dan pembatalan (void) oleh admin --}}
 @extends('layouts.app')
 
 @section('title', 'Bukti Setoran — Sirkula')
 @section('breadcrumb', 'Transaksi sampah')
 
 @section('content')
-{{-- Menentukan akses tampilan siswa serta kode unik bukti transaksi --}}
 @php
     $isSiswa = auth()->user()->role === 'siswa';
     $receiptCode = '#WS-'.$wasteTransaction->deposited_at->format('ymd').'-'.str_pad((string) $wasteTransaction->id, 3, '0', STR_PAD_LEFT);
@@ -26,7 +24,6 @@
         @endif
     </div>
 
-    {{-- Notifikasi flash saat status transaksi berubah --}}
     <x-alert session="status" prefix="✓ " class="mt-5" />
 
         <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -64,8 +61,8 @@
                         <dd class="col-span-7 font-medium text-[#1F2D27]">{{ $wasteTransaction->student->name }}</dd>
                     </div>
                     <div class="grid grid-cols-12 gap-2">
-                        <dt class="col-span-5 text-[#66736C]">Rayon</dt>
-                        <dd class="col-span-7 font-medium text-[#1F2D27]">{{ $wasteTransaction->rayon->name }}</dd>
+                        <dt class="col-span-5 text-[#66736C]">Rayon / rombel</dt>
+                        <dd class="col-span-7 font-medium text-[#1F2D27]">{{ $wasteTransaction->rayon->name }} • {{ $wasteTransaction->student->rombel?->name ?? '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-12 gap-2">
                         <dt class="col-span-5 text-[#66736C]">Kategori / jumlah</dt>
@@ -74,7 +71,7 @@
                         </dd>
                     </div>
                     <div class="grid grid-cols-12 gap-2">
-                        <dt class="col-span-5 text-[#66736C]">Petugas / waktu</dt>
+                        <dt class="col-span-5 text-[#66736C]">Pencatat / waktu</dt>
                         <dd class="col-span-7 font-medium text-[#1F2D27]">
                             {{ $wasteTransaction->officer->name }} / {{ $wasteTransaction->deposited_at->translatedFormat('d M Y, H.i') }}
                         </dd>
@@ -120,15 +117,9 @@
                 @endif
             </div>
 
-            {{-- Form pembatalan transaksi (void) khusus admin agar poin siswa dikoreksi --}}
+            {{-- pembatalan transaksi --}}
             @if (auth()->user()->role === 'admin' && ! $wasteTransaction->isVoided())
-                <form
-                    method="POST"
-                    action="{{ route('waste-transactions.void', $wasteTransaction) }}"
-                    onsubmit="return confirm('Batalkan transaksi ini dan koreksi poin siswa?')"
-                    class="mt-4 pt-4 border-t border-[#ECE8DC] flex justify-end"
-                >
-                    {{-- Token CSRF: memastikan aksi pembatalan dikirim secara sah --}}
+                <form method="POST" action="{{ route('waste-transactions.void', $wasteTransaction) }}" onsubmit="return confirm('Batalkan transaksi ini dan koreksi poin siswa?')" class="mt-4 pt-4 border-t border-[#ECE8DC] flex justify-end">
                     @csrf
                     <button type="submit" class="rounded-xl border border-[#E5C7C3] bg-[#FBF2F1] hover:bg-[#F6E2DF] text-[#8E3A32] px-5 py-2.5 text-[13px] font-medium transition cursor-pointer">
                         Batalkan transaksi
@@ -157,7 +148,7 @@
             <div class="bg-white border border-[#E5E1D5] rounded-2xl p-6">
                 <h3 class="text-[15px] font-semibold text-[#1F2D27]">Jejak yang utuh</h3>
                 <p class="mt-2.5 text-[12.5px] leading-relaxed text-[#66736C]">
-                    Siswa → kategori → petugas<br>
+                    Siswa → kategori → pencatat<br>
                     Semua tersimpan dalam satu transaksi.
                 </p>
 

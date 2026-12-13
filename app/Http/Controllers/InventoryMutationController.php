@@ -17,6 +17,10 @@ class InventoryMutationController extends Controller
      */
     public function index(Request $request)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $type = $request->query('type', 'all');
         if (! in_array($type, ['all', 'masuk', 'keluar'], true)) {
             $type = 'all';
@@ -44,6 +48,10 @@ class InventoryMutationController extends Controller
      */
     public function create(Request $request)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $type = $request->query('type', 'keluar');
         if (! in_array($type, ['masuk', 'keluar'], true)) {
             $type = 'keluar';
@@ -61,6 +69,10 @@ class InventoryMutationController extends Controller
      */
     public function store(Request $request)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $validated = $request->validate([
             'type' => ['required', 'in:masuk,keluar'],
             'inventory_item_id' => ['required', 'exists:inventory_items,id'],
@@ -117,8 +129,12 @@ class InventoryMutationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(InventoryMutation $inventoryMutation)
+    public function show(Request $request, InventoryMutation $inventoryMutation)
     {
+        if (! $request->user()->hasOperationalAccess()) {
+            abort(403);
+        }
+
         $inventoryMutation->load(['item', 'rayon', 'officer']);
 
         return view('inventory-mutations.show', compact('inventoryMutation'));

@@ -8,10 +8,12 @@ use App\Models\InventoryCategory;
 use App\Models\InventoryItem;
 use App\Models\InventoryMutation;
 use App\Models\Rayon;
+use App\Models\Rombel;
 use App\Models\User;
 use App\Models\UserAchievement;
 use App\Models\WasteCategory;
 use App\Models\WasteTransaction;
+use App\Models\WeeklyRombelSchedule;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -30,6 +32,9 @@ class DatabaseSeeder extends Seeder
         $rayons = collect(['Ciawi 2', 'Cisarua 1', 'Tajur 1'])
             ->mapWithKeys(fn (string $name) => [$name => Rayon::create(['name' => $name])]);
 
+        $rombels = collect(['PPLG XII-1', 'PPLG XII-2', 'TJKT XI-1'])
+            ->mapWithKeys(fn (string $name) => [$name => Rombel::create(['name' => $name])]);
+
         $rina = User::create([
             'name' => 'Rina Apriani',
             'email' => 'rina.apriani@smkwikrama.sch.id',
@@ -42,9 +47,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Budi Santoso',
             'email' => 'budi.santoso@smkwikrama.sch.id',
             'password' => $password,
-            'role' => 'petugas',
-            'nis' => '12209000',
-            'rayon_id' => $rayons['Tajur 1']->id,
+            'role' => 'guru',
             'total_points' => 0,
         ]);
 
@@ -66,14 +69,14 @@ class DatabaseSeeder extends Seeder
         }
 
         $studentsData = [
-            ['name' => 'Naya Putri', 'email' => 'naya.putri@smkwikrama.sch.id', 'nis' => '12209001', 'rayon' => 'Ciawi 2'],
-            ['name' => 'Aditya Pratama', 'email' => 'aditya.pratama@smkwikrama.sch.id', 'nis' => '12209002', 'rayon' => 'Ciawi 2'],
-            ['name' => 'Siti Aisyah', 'email' => 'siti.aisyah@smkwikrama.sch.id', 'nis' => '12209005', 'rayon' => 'Cisarua 1'],
-            ['name' => 'Nadia Safitri', 'email' => 'nadia.safitri@smkwikrama.sch.id', 'nis' => '12209006', 'rayon' => 'Cisarua 1'],
-            ['name' => 'Rafi Ramadhan', 'email' => 'rafi.ramadhan@smkwikrama.sch.id', 'nis' => '12209007', 'rayon' => 'Tajur 1'],
+            ['name' => 'Naya Putri', 'email' => 'naya.putri@smkwikrama.sch.id', 'nis' => '12209001', 'rayon' => 'Ciawi 2', 'rombel' => 'PPLG XII-1'],
+            ['name' => 'Aditya Pratama', 'email' => 'aditya.pratama@smkwikrama.sch.id', 'nis' => '12209002', 'rayon' => 'Ciawi 2', 'rombel' => 'PPLG XII-1'],
+            ['name' => 'Siti Aisyah', 'email' => 'siti.aisyah@smkwikrama.sch.id', 'nis' => '12209005', 'rayon' => 'Cisarua 1', 'rombel' => 'PPLG XII-2'],
+            ['name' => 'Nadia Safitri', 'email' => 'nadia.safitri@smkwikrama.sch.id', 'nis' => '12209006', 'rayon' => 'Cisarua 1', 'rombel' => 'PPLG XII-1'],
+            ['name' => 'Rafi Ramadhan', 'email' => 'rafi.ramadhan@smkwikrama.sch.id', 'nis' => '12209007', 'rayon' => 'Tajur 1', 'rombel' => 'TJKT XI-1'],
         ];
 
-        $students = collect($studentsData)->mapWithKeys(function (array $item) use ($password, $rayons) {
+        $students = collect($studentsData)->mapWithKeys(function (array $item) use ($password, $rayons, $rombels) {
             $student = User::create([
                 'name' => $item['name'],
                 'email' => $item['email'],
@@ -81,18 +84,34 @@ class DatabaseSeeder extends Seeder
                 'role' => 'siswa',
                 'nis' => $item['nis'],
                 'rayon_id' => $rayons[$item['rayon']]->id,
+                'rombel_id' => $rombels[$item['rombel']]->id,
                 'total_points' => 0,
             ]);
 
             return [$item['name'] => $student];
         });
 
+        // Default weekly rotation schedule assigned to non-today days so unscheduled checks stay predictable.
+        $nextDayOne = (today()->dayOfWeekIso % 7) + 1;
+        $nextDayTwo = (($nextDayOne) % 7) + 1;
+
+        WeeklyRombelSchedule::create([
+            'day_of_week' => $nextDayOne,
+            'week_type' => 'ganjil',
+            'rombel_id' => $rombels['PPLG XII-2']->id,
+            'guru_id' => $budi->id,
+        ]);
+
+        WeeklyRombelSchedule::create([
+            'day_of_week' => $nextDayTwo,
+            'week_type' => 'genap',
+            'rombel_id' => $rombels['TJKT XI-1']->id,
+            'guru_id' => $budi->id,
+        ]);
+
         $wasteCategories = collect([
-            ['name' => 'Botol plastik', 'unit' => 'kg', 'points_per_kg' => 20, 'carbon_factor' => 1.50],
             ['name' => 'Minyak jelantah', 'unit' => 'liter', 'points_per_kg' => 25, 'carbon_factor' => 2.20],
             ['name' => 'Cangkang telur', 'unit' => 'kg', 'points_per_kg' => 15, 'carbon_factor' => 0.80],
-            ['name' => 'Kertas', 'unit' => 'kg', 'points_per_kg' => 10, 'carbon_factor' => 1.00],
-            ['name' => 'Logam', 'unit' => 'kg', 'points_per_kg' => 30, 'carbon_factor' => 2.00],
         ])->mapWithKeys(fn (array $item) => [$item['name'] => WasteCategory::create($item)]);
 
         $achievements = collect([
@@ -114,14 +133,10 @@ class DatabaseSeeder extends Seeder
         ])->map(fn (array $item) => Achievement::create($item));
 
         $deposits = [
-            ['student' => 'Naya Putri', 'category' => 'Botol plastik', 'weight' => 25.00, 'officer' => $rina, 'date' => '2026-11-04 08:15:00'],
-            ['student' => 'Naya Putri', 'category' => 'Minyak jelantah', 'weight' => 25.00, 'officer' => $budi, 'date' => '2026-11-12 09:30:00'],
-            ['student' => 'Aditya Pratama', 'category' => 'Cangkang telur', 'weight' => 10.00, 'officer' => $budi, 'date' => '2026-11-08 09:00:00'],
-            ['student' => 'Aditya Pratama', 'category' => 'Kertas', 'weight' => 12.00, 'officer' => $rina, 'date' => '2026-11-18 11:00:00'],
-            ['student' => 'Siti Aisyah', 'category' => 'Logam', 'weight' => 18.00, 'officer' => $budi, 'date' => '2026-11-10 09:20:00'],
-            ['student' => 'Nadia Safitri', 'category' => 'Botol plastik', 'weight' => 15.00, 'officer' => $rina, 'date' => '2026-11-15 10:40:00'],
-            ['student' => 'Rafi Ramadhan', 'category' => 'Minyak jelantah', 'weight' => 8.00, 'officer' => $budi, 'date' => '2026-11-21 08:30:00'],
-            ['student' => 'Naya Putri', 'category' => 'Cangkang telur', 'weight' => 6.00, 'officer' => $budi, 'date' => '2026-11-23 09:42:00'],
+            ['student' => 'Naya Putri', 'category' => 'Minyak jelantah', 'weight' => 25.00, 'officer' => $rina, 'date' => '2026-11-12 09:30:00'],
+            ['student' => 'Aditya Pratama', 'category' => 'Cangkang telur', 'weight' => 10.00, 'officer' => $rina, 'date' => '2026-11-08 09:00:00'],
+            ['student' => 'Rafi Ramadhan', 'category' => 'Minyak jelantah', 'weight' => 8.00, 'officer' => $rina, 'date' => '2026-11-21 08:30:00'],
+            ['student' => 'Naya Putri', 'category' => 'Cangkang telur', 'weight' => 6.00, 'officer' => $rina, 'date' => '2026-11-23 09:42:00'],
         ];
 
         foreach ($deposits as $deposit) {
@@ -200,8 +215,8 @@ class DatabaseSeeder extends Seeder
         $mutations = [
             ['item' => 'Sarung tangan', 'type' => 'masuk', 'qty' => 10, 'before' => 0, 'after' => 10, 'rayon' => null, 'officer' => $rina, 'date' => '2026-11-17 10:05:00', 'note' => 'Pengadaan sarung tangan gudang pusat.'],
             ['item' => 'Kantong pilah 60 L', 'type' => 'masuk', 'qty' => 50, 'before' => 18, 'after' => 68, 'rayon' => null, 'officer' => $rina, 'date' => '2026-11-22 14:20:00', 'note' => 'Pengadaan kantong pilah untuk kebutuhan rayon.'],
-            ['item' => 'Sarung tangan', 'type' => 'keluar', 'qty' => 4, 'before' => 10, 'after' => 6, 'rayon' => 'Cisarua 1', 'officer' => $budi, 'date' => '2026-11-23 08:30:00', 'note' => 'Distribusi sarung tangan untuk Rayon Cisarua 1.'],
-            ['item' => 'Kantong pilah 60 L', 'type' => 'keluar', 'qty' => 20, 'before' => 68, 'after' => 48, 'rayon' => 'Ciawi 2', 'officer' => $budi, 'date' => '2026-11-23 10:15:00', 'note' => 'Distribusi 20 kantong pilah untuk kegiatan Rayon Ciawi 2.'],
+            ['item' => 'Sarung tangan', 'type' => 'keluar', 'qty' => 4, 'before' => 10, 'after' => 6, 'rayon' => 'Cisarua 1', 'officer' => $rina, 'date' => '2026-11-23 08:30:00', 'note' => 'Distribusi sarung tangan untuk Rayon Cisarua 1.'],
+            ['item' => 'Kantong pilah 60 L', 'type' => 'keluar', 'qty' => 20, 'before' => 68, 'after' => 48, 'rayon' => 'Ciawi 2', 'officer' => $rina, 'date' => '2026-11-23 10:15:00', 'note' => 'Distribusi 20 kantong pilah untuk kegiatan Rayon Ciawi 2.'],
         ];
 
         foreach ($mutations as $mutation) {

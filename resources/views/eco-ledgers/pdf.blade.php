@@ -1,4 +1,3 @@
-{{-- Template HTML khusus ekspor PDF laporan eco ledger murid (standalone tanpa layout app) --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -156,7 +155,7 @@
                 <td class="text-right">NIS: <strong>{{ $selectedUser->nis ?? '—' }}</strong></td>
             </tr>
             <tr>
-                <td>Rayon: <strong>{{ $selectedUser->rayon?->name ?? '—' }}</strong> (Pembimbing: {{ $selectedUser->rayon?->pembimbing?->name ?? '—' }})</td>
+                <td>Rayon / Rombel: <strong>{{ $selectedUser->rayon?->name ?? '—' }} / {{ $selectedUser->rombel?->name ?? '—' }}</strong> (Pembimbing: {{ $selectedUser->rayon?->pembimbing?->name ?? '—' }})</td>
                 <td class="text-right">Email: <strong>{{ $selectedUser->email }}</strong></td>
             </tr>
             <tr>

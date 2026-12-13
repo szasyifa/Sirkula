@@ -64,14 +64,12 @@ class RayonController extends Controller
         $rankedRayons = Rayon::rankedWithPoints();
         $totalRayons = $rankedRayons->count();
         $rankedRayon = $rankedRayons->firstWhere('id', $rayon->id);
-        $rank = $rankedRayon
-            ? ($rankedRayons->search(fn (Rayon $r) => $r->id === $rayon->id) + 1)
-            : 1;
+        $rank = $rankedRayon ? ($rankedRayons->search(fn (Rayon $r) => $r->id === $rayon->id) + 1) : 1;
 
         $rayon->load(['pembimbing']);
 
         $students = $rayon->students()
-            ->with(['wasteTransactions' => fn ($q) => $q->active()->with('wasteCategory')->latest('deposited_at')->latest('id')])
+            ->with(['rombel', 'wasteTransactions' => fn ($q) => $q->active()->with('wasteCategory')->latest('deposited_at')->latest('id')])
             ->orderByDesc('total_points')
             ->orderBy('name')
             ->get();

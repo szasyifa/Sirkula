@@ -1,18 +1,20 @@
-{{-- Komponen navigasi samping (sidebar) berdasarkan peran pengguna yang sedang masuk --}}
+{{-- Komponen navigasi samping (sidebar) berdasarkan peran pengguna dan jadwal piket hari ini --}}
 @php
     $authUser = auth()->user();
+    $isScheduledOfficer = $authUser->isScheduledOfficerToday();
 
     $roleLabels = [
         'admin' => 'Administrator',
-        'petugas' => 'Petugas Piket',
+        'guru' => 'Guru',
         'pembimbing' => 'Pembimbing',
-        'siswa' => 'Siswa',
+        'siswa' => $isScheduledOfficer ? 'Petugas Piket ('.($authUser->rombel?->name ?? 'Rombel').')' : 'Siswa',
     ];
 
-    $spaceLabel = match ($authUser->role) {
-        'siswa' => 'RUANG SISWA',
-        'pembimbing' => 'RUANG PEMBIMBING',
-        'petugas' => 'RUANG PETUGAS',
+    $spaceLabel = match (true) {
+        $isScheduledOfficer => 'RUANG PETUGAS',
+        $authUser->role === 'siswa' => 'RUANG SISWA',
+        $authUser->role === 'pembimbing' => 'RUANG PEMBIMBING',
+        $authUser->role === 'guru' => 'RUANG GURU',
         default => 'RUANG PENGELOLA',
     };
 
@@ -23,17 +25,11 @@
             ['num' => '03', 'label' => 'Inventaris', 'url' => route('inventory-items.index'), 'active' => request()->routeIs('inventory-items.*', 'inventory-mutations.*')],
             ['num' => '04', 'label' => 'Pengguna', 'url' => route('users.index'), 'active' => request()->routeIs('users.*')],
             ['num' => '05', 'label' => 'Rayon', 'url' => route('rayons.index'), 'active' => request()->routeIs('rayons.*')],
-            ['num' => '06', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],
-            ['num' => '07', 'label' => 'Pencapaian', 'url' => route('achievements.index'), 'active' => request()->routeIs('achievements.*')],
-            ['num' => '08', 'label' => 'Laporan', 'url' => route('reports.index'), 'active' => request()->routeIs('reports.*')],
-            ['num' => '09', 'label' => 'Kategori & aturan', 'url' => route('waste-categories.index'), 'active' => request()->routeIs('waste-categories.*', 'inventory-categories.*')],
-        ],
-        $authUser->role === 'petugas' => [
-            ['num' => '01', 'label' => 'Dashboard', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
-            ['num' => '02', 'label' => 'Transaksi sampah', 'url' => route('waste-transactions.index'), 'active' => request()->routeIs('waste-transactions.*')],
-            ['num' => '03', 'label' => 'Inventaris', 'url' => route('inventory-items.index'), 'active' => request()->routeIs('inventory-items.*', 'inventory-mutations.*')],
-            ['num' => '04', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],
-            ['num' => '05', 'label' => 'Pencapaian', 'url' => route('achievements.index'), 'active' => request()->routeIs('achievements.*')],
+            ['num' => '06', 'label' => 'Rombel / kelas', 'url' => route('rombels.index'), 'active' => request()->routeIs('rombels.*')],
+            ['num' => '07', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],
+            ['num' => '08', 'label' => 'Pencapaian', 'url' => route('achievements.index'), 'active' => request()->routeIs('achievements.*')],
+            ['num' => '09', 'label' => 'Laporan', 'url' => route('reports.index'), 'active' => request()->routeIs('reports.*')],
+            ['num' => '10', 'label' => 'Kategori & aturan', 'url' => route('waste-categories.index'), 'active' => request()->routeIs('waste-categories.*', 'inventory-categories.*')],
         ],
         $authUser->role === 'pembimbing' => array_values(array_filter([
             ['num' => '01', 'label' => 'Dashboard', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
@@ -43,6 +39,16 @@
             ['num' => $authUser->rayon_id ? '03' : '02', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],
             ['num' => $authUser->rayon_id ? '04' : '03', 'label' => 'Pencapaian', 'url' => route('achievements.index'), 'active' => request()->routeIs('achievements.*')],
         ])),
+        $authUser->role === 'guru' => [
+            ['num' => '01', 'label' => 'Jadwal giliran', 'url' => route('weekly-rombel-schedules.index'), 'active' => request()->routeIs('weekly-rombel-schedules.*')],
+        ],
+        $isScheduledOfficer => [
+            ['num' => '01', 'label' => 'Dashboard', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
+            ['num' => '02', 'label' => 'Transaksi sampah', 'url' => route('waste-transactions.index'), 'active' => request()->routeIs('waste-transactions.*')],
+            ['num' => '03', 'label' => 'Inventaris', 'url' => route('inventory-items.index'), 'active' => request()->routeIs('inventory-items.*', 'inventory-mutations.*')],
+            ['num' => '04', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],
+            ['num' => '05', 'label' => 'Pencapaian', 'url' => route('achievements.index'), 'active' => request()->routeIs('achievements.*')],
+        ],
         default => [
             ['num' => '01', 'label' => 'Dashboard', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
             ['num' => '02', 'label' => 'Eco ledger', 'url' => route('eco-ledgers.index'), 'active' => request()->routeIs('eco-ledgers.*')],

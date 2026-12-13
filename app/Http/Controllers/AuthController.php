@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Rayon;
+use App\Models\Rombel;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,8 +29,9 @@ class AuthController extends Controller
         }
 
         $rayons = Rayon::orderBy('name')->get();
+        $rombels = Rombel::orderBy('name')->get();
 
-        return view('auth.register', compact('rayons'));
+        return view('auth.register', compact('rayons', 'rombels'));
     }
 
     public function register(Request $request)
@@ -39,6 +41,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'nis' => ['nullable', 'string', 'max:50', 'unique:users,nis'],
             'rayon_id' => ['required', 'exists:rayons,id'],
+            'rombel_id' => ['required', 'exists:rombels,id'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -48,6 +51,7 @@ class AuthController extends Controller
             'role' => 'siswa',
             'nis' => ! empty($validated['nis'] ?? null) ? $validated['nis'] : null,
             'rayon_id' => $validated['rayon_id'] ?? null,
+            'rombel_id' => $validated['rombel_id'],
             'password' => $validated['password'],
             'total_points' => 0,
         ]);

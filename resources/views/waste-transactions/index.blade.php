@@ -1,4 +1,3 @@
-{{-- Halaman daftar transaksi setoran sampah beserta pencarian dan filter periode --}}
 @extends('layouts.app')
 
 @section('title', 'Transaksi Sampah — Sirkula')
@@ -19,7 +18,6 @@
         </a>
     </div>
 
-    {{-- Formulir pencarian siswa/ID transaksi serta filter rayon dan bulan --}}
     <form method="GET" action="{{ route('waste-transactions.index') }}"
         class="mt-7 bg-white border border-[#E5E1D5] rounded-2xl p-5">
         <label class="block text-[12.5px] font-medium text-[#394841] mb-2.5">Siswa / ID transaksi</label>
@@ -69,7 +67,7 @@
                 @else
                     <a href="{{ route('dashboard') }}"
                         class="w-full rounded-xl border border-[#DCD7C9] bg-white hover:bg-[#F6F2E7] px-4 py-2.5 text-[13.5px] font-medium text-[#1F2D27] inline-flex items-center justify-center gap-1.5 transition">
-                        <span>← Dasbor piket</span>
+                        <span>← Dasbor saya</span>
                     </a>
                 @endif
             </div>
@@ -88,7 +86,7 @@
                     <tr class="bg-[#F2EDE0] text-[11px] font-medium tracking-[0.06em] uppercase text-[#66736C]">
                         <th class="py-3 px-4 rounded-l-lg">ID / TANGGAL</th>
                         <th class="py-3 px-4">SISWA</th>
-                        <th class="py-3 px-4">RAYON</th>
+                        <th class="py-3 px-4">RAYON / ROMBEL</th>
                         <th class="py-3 px-4">KATEGORI</th>
                         <th class="py-3 px-4">JUMLAH</th>
                         <th class="py-3 px-4">POIN</th>
@@ -107,7 +105,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-[#1F2D27]">{{ $tx->student->name }}</td>
-                            <td class="py-3.5 px-4 text-[#394841]">{{ $tx->rayon->name }}</td>
+                            <td class="py-3.5 px-4 text-[#394841]">{{ $tx->rayon->name }} • {{ $tx->student->rombel?->name ?? '—' }}</td>
                             <td class="py-3.5 px-4 text-[#394841]">{{ $tx->wasteCategory->name }}</td>
                             <td class="py-3.5 px-4 text-[#394841] tabular-nums">
                                 {{ number_format((float) $tx->weight, 2, ',', '.') }}

@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Sirkula — Bank Sampah Rayon')</title>
 
-    {{-- Memuat font dan aset CSS/JS utama melalui Vite --}}
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    {{-- Placeholder style tambahan khusus dari halaman turunan --}}
     @stack('styles')
 </head>
 
@@ -26,7 +24,7 @@
 
                 <div class="mt-16 max-w-md">
                     <p class="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#2E5244]">
-                        BANK SAMPAH SEKOLAH • SMK WIKRAMA BOGOR
+                        BANK SAMPAH SEKOLAH 
                     </p>
 
                     <h1 class="mt-4 font-serif text-[44px] sm:text-[52px] leading-[1.08] tracking-tight text-[#1F2D27]">

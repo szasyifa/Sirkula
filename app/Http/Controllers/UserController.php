@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Rayon;
+use App\Models\Rombel;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,9 +19,9 @@ class UserController extends Controller
         $role = $request->query('role', 'all');
         $rayonId = $request->query('rayon_id');
 
-        $query = User::with('rayon')->orderBy('id');
+        $query = User::with(['rayon', 'rombel'])->orderBy('id');
 
-        if ($role !== 'all' && in_array($role, ['admin', 'petugas', 'pembimbing', 'siswa'], true)) {
+        if ($role !== 'all' && in_array($role, ['admin', 'guru', 'pembimbing', 'siswa'], true)) {
             $query->where('role', $role);
         }
 
@@ -32,8 +33,9 @@ class UserController extends Controller
 
         $studentCount = User::where('role', 'siswa')->count();
         $pembimbingCount = User::where('role', 'pembimbing')->count();
-        $managerUsers = User::whereIn('role', ['admin', 'petugas'])->orderBy('id')->get();
+        $managerUsers = User::whereIn('role', ['admin', 'guru'])->orderBy('id')->get();
         $rayons = Rayon::orderBy('name')->get();
+        $rombels = Rombel::orderBy('name')->get();
 
         return view('users.index', compact(
             'users',
@@ -43,6 +45,7 @@ class UserController extends Controller
             'pembimbingCount',
             'managerUsers',
             'rayons',
+            'rombels',
         ));
     }
 
@@ -52,8 +55,9 @@ class UserController extends Controller
     public function create()
     {
         $rayons = Rayon::orderBy('name')->get();
+        $rombels = Rombel::orderBy('name')->get();
 
-        return view('users.create', compact('rayons'));
+        return view('users.create', compact('rayons', 'rombels'));
     }
 
     /**
@@ -62,18 +66,20 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $role = (string) $request->input('role', '');
-        $needsRayon = in_array($role, ['siswa', 'petugas'], true);
+        $needsRayon = $role === 'siswa';
+        $needsRombel = $role === 'siswa';
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['required', 'in:admin,petugas,pembimbing,siswa'],
+            'role' => ['required', 'in:admin,guru,pembimbing,siswa'],
             'nis' => ['nullable', 'string', 'max:50', 'unique:users,nis'],
             'rayon_id' => [Rule::requiredIf($needsRayon), 'nullable', 'exists:rayons,id'],
+            'rombel_id' => [Rule::requiredIf($needsRombel), 'nullable', 'exists:rombels,id'],
         ]);
 
-        $rayonId = in_array($validated['role'], ['siswa', 'petugas', 'pembimbing'], true)
+        $rayonId = in_array($validated['role'], ['siswa', 'pembimbing'], true)
             ? (! empty($validated['rayon_id']) ? (int) $validated['rayon_id'] : null)
             : null;
 
@@ -86,6 +92,7 @@ class UserController extends Controller
             'role' => $validated['role'],
             'nis' => ! empty($validated['nis']) ? $validated['nis'] : null,
             'rayon_id' => $rayonId,
+            'rombel_id' => $validated['role'] === 'siswa' ? (int) $validated['rombel_id'] : null,
             'total_points' => 0,
         ]);
 
@@ -103,7 +110,7 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        $user->load(['rayon', 'wasteTransactions' => fn ($q) => $q->active()->with('wasteCategory')->latest('deposited_at')->limit(5)]);
+        $user->load(['rayon', 'rombel', 'wasteTransactions' => fn ($q) => $q->active()->with('wasteCategory')->latest('deposited_at')->limit(5)]);
 
         return view('users.show', compact('user'));
     }
@@ -114,8 +121,9 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $rayons = Rayon::orderBy('name')->get();
+        $rombels = Rombel::orderBy('name')->get();
 
-        return view('users.edit', compact('user', 'rayons'));
+        return view('users.edit', compact('user', 'rayons', 'rombels'));
     }
 
     /**
@@ -124,15 +132,17 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $role = (string) $request->input('role', '');
-        $needsRayon = in_array($role, ['siswa', 'petugas'], true);
+        $needsRayon = $role === 'siswa';
+        $needsRombel = $role === 'siswa';
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8'],
-            'role' => ['required', 'in:admin,petugas,pembimbing,siswa'],
+            'role' => ['required', 'in:admin,guru,pembimbing,siswa'],
             'nis' => ['nullable', 'string', 'max:50', Rule::unique('users', 'nis')->ignore($user->id)],
             'rayon_id' => [Rule::requiredIf($needsRayon), 'nullable', 'exists:rayons,id'],
+            'rombel_id' => [Rule::requiredIf($needsRombel), 'nullable', 'exists:rombels,id'],
         ]);
 
         if ($user->id === $request->user()->id && $validated['role'] !== 'admin') {
@@ -147,7 +157,7 @@ class UserController extends Controller
             ]);
         }
 
-        $rayonId = in_array($validated['role'], ['siswa', 'petugas', 'pembimbing'], true)
+        $rayonId = in_array($validated['role'], ['siswa', 'pembimbing'], true)
             ? (! empty($validated['rayon_id']) ? (int) $validated['rayon_id'] : null)
             : null;
 
@@ -159,6 +169,7 @@ class UserController extends Controller
             'role' => $validated['role'],
             'nis' => ! empty($validated['nis']) ? $validated['nis'] : null,
             'rayon_id' => $rayonId,
+            'rombel_id' => $validated['role'] === 'siswa' ? (int) $validated['rombel_id'] : null,
         ];
 
         if (! empty($validated['password'])) {

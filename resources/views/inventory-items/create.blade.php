@@ -1,4 +1,3 @@
-{{-- Halaman formulir tambah barang inventaris baru --}}
 @extends('layouts.app')
 
 @section('title', 'Tambah Barang Inventaris — Sirkula')
@@ -16,7 +15,6 @@
     </div>
 
     <form method="POST" action="{{ route('inventory-items.store') }}" class="mt-7 max-w-2xl bg-white border border-[#E5E1D5] rounded-2xl p-7 space-y-5">
-        {{-- Token CSRF: kunci pengaman agar data barang baru diproses controller --}}
         @csrf
         <div>
             <label for="name" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Nama barang</label>

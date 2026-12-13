@@ -1,11 +1,9 @@
-{{-- Halaman detail rayon, peringkat, pembimbing, dan daftar anggota siswa --}}
 @extends('layouts.app')
 
 @section('title', 'Rayon '.$rayon->name.' — Sirkula')
 @section('breadcrumb', 'Rayon')
 
 @section('content')
-{{-- Menyesuaikan navigasi kembali berdasarkan peran pembimbing atau admin --}}
 @php
     $isPembimbing = auth()->user()->role === 'pembimbing';
 @endphp
@@ -71,6 +69,7 @@
                 <thead>
                     <tr class="bg-[#F2EDE0] text-[11px] font-medium tracking-[0.06em] uppercase text-[#66736C]">
                         <th class="py-3 px-4 rounded-l-lg">NAMA SISWA</th>
+                        <th class="py-3 px-4">ROMBEL</th>
                         <th class="py-3 px-4">EMAIL</th>
                         <th class="py-3 px-4">TOTAL POIN</th>
                         <th class="py-3 px-4">SETORAN TERAKHIR</th>
@@ -78,21 +77,21 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#ECE8DC] text-[13.5px]">
-                    {{-- Looping daftar siswa dalam rayon beserta setoran terakhirnya --}}
                     @forelse ($students as $student)
                         @php $lastTx = $student->wasteTransactions->first(); @endphp
                         <tr>
-                            <td class="py-3.5 px-4 font-medium text-[#1F2D27]">{{ $student->name }}</td>
+                            <td class="py-3.5 px-4 font-medium text-[#1F2D27] whitespace-nowrap">{{ $student->name }}</td>
+                            <td class="py-3.5 px-4 text-[#394841] whitespace-nowrap">{{ $student->rombel?->name ?? '—' }}</td>
                             <td class="py-3.5 px-4 text-[#5D6B64]">{{ $student->email }}</td>
-                            <td class="py-3.5 px-4 text-[#1F2D27] tabular-nums">{{ number_format($student->total_points, 0, ',', '.') }} poin</td>
-                            <td class="py-3.5 px-4 text-[#394841]">
+                            <td class="py-3.5 px-4 text-[#1F2D27] tabular-nums whitespace-nowrap">{{ number_format($student->total_points, 0, ',', '.') }} poin</td>
+                            <td class="py-3.5 px-4 text-[#394841] whitespace-nowrap">
                                 @if ($lastTx)
                                     {{ $lastTx->deposited_at->translatedFormat('d M') }} • {{ $lastTx->wasteCategory->name }}
                                 @else
                                     —
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
                                 <a href="{{ route('eco-ledgers.index', ['user_id' => $student->id]) }}" class="text-[#2E5244] hover:underline font-medium">
                                     Profil siswa →
                                 </a>
@@ -100,7 +99,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-6 px-4 text-center text-[#66736C]">Belum ada siswa di rayon ini.</td>
+                            <td colspan="6" class="py-6 px-4 text-center text-[#66736C]">Belum ada siswa di rayon ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -111,7 +110,7 @@
     <div class="mt-5 rounded-2xl bg-[#E6EFEB] border border-[#D4E1DB] px-6 py-4">
         <p class="text-[14px] font-semibold text-[#1F2D27]">Poin rayon adalah kontribusi bersama</p>
         <p class="mt-1 text-[12.5px] text-[#5D6B64]">
-            Setoran siswa menghubungkan pengguna, kategori sampah, dan petugas. Total poin rayon mengikuti kontribusi anggotanya.
+            Setoran siswa menghubungkan pengguna, kategori sampah, dan pencatat. Total poin rayon mengikuti kontribusi anggotanya.
         </p>
     </div>
 @endsection

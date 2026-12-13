@@ -13,7 +13,10 @@ class WasteCategoryController extends Controller
      */
     public function index(Request $request)
     {
-        $wasteCategories = WasteCategory::withCount('wasteTransactions')->orderBy('id')->get();
+        $wasteCategories = WasteCategory::withCount('wasteTransactions')
+            ->whereIn('name', ['Cangkang telur', 'Minyak jelantah'])
+            ->orderBy('id')
+            ->get();
         $inventoryCategories = InventoryCategory::withCount('items')->orderBy('id')->get();
 
         $selectedCategory = $wasteCategories->firstWhere('id', (int) $request->query('edit'))
@@ -39,17 +42,7 @@ class WasteCategoryController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'unit' => ['required', 'string', 'max:20'],
-            'points_per_kg' => ['required', 'integer', 'min:1', 'max:100000'],
-            'carbon_factor' => ['required', 'numeric', 'min:0', 'max:9999.99'],
-        ]);
-
-        $category = WasteCategory::create($validated);
-
-        return redirect()->route('waste-categories.index', ['edit' => $category->id])
-            ->with('waste_category_status', $category->name.' berhasil ditambahkan.');
+        abort(404);
     }
 
     /**
@@ -73,8 +66,11 @@ class WasteCategoryController extends Controller
      */
     public function update(Request $request, WasteCategory $wasteCategory)
     {
+        if (! in_array($wasteCategory->name, ['Cangkang telur', 'Minyak jelantah'], true)) {
+            abort(404);
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
             'unit' => ['required', 'string', 'max:20'],
             'points_per_kg' => ['required', 'integer', 'min:1', 'max:100000'],
             'carbon_factor' => ['required', 'numeric', 'min:0', 'max:9999.99'],
@@ -91,6 +87,10 @@ class WasteCategoryController extends Controller
      */
     public function destroy(WasteCategory $wasteCategory)
     {
+        if (! in_array($wasteCategory->name, ['Cangkang telur', 'Minyak jelantah'], true)) {
+            abort(404);
+        }
+
         if ($wasteCategory->wasteTransactions()->exists()) {
             return redirect()->route('waste-categories.index', ['edit' => $wasteCategory->id])
                 ->withErrors(['waste_category' => 'Kategori yang digunakan tidak dapat dihapus.']);

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'nis', 'rayon_id', 'total_points'])]
+#[Fillable(['name', 'email', 'password', 'role', 'nis', 'rayon_id', 'rombel_id', 'total_points'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -37,6 +37,11 @@ class User extends Authenticatable
     public function rayon(): BelongsTo
     {
         return $this->belongsTo(Rayon::class);
+    }
+
+    public function rombel(): BelongsTo
+    {
+        return $this->belongsTo(Rombel::class);
     }
 
     public function wasteTransactions(): HasMany
@@ -69,5 +74,19 @@ class User extends Authenticatable
     public function inventoryMutations(): HasMany
     {
         return $this->hasMany(InventoryMutation::class, 'officer_id');
+    }
+
+    public function isScheduledOfficerToday(): bool
+    {
+        if ($this->role !== 'siswa' || $this->rombel_id === null) {
+            return false;
+        }
+
+        return WeeklyRombelSchedule::forDate(today())?->rombel_id === $this->rombel_id;
+    }
+
+    public function hasOperationalAccess(): bool
+    {
+        return $this->role === 'admin' || $this->isScheduledOfficerToday();
     }
 }

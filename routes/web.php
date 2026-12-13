@@ -9,9 +9,11 @@ use App\Http\Controllers\InventoryItemController;
 use App\Http\Controllers\InventoryMutationController;
 use App\Http\Controllers\RayonController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RombelController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WasteCategoryController;
 use App\Http\Controllers\WasteTransactionController;
+use App\Http\Controllers\WeeklyRombelScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthController::class, 'showLogin']);
@@ -40,6 +42,11 @@ Route::middleware('auth')->group(function () {
             ->only(['index', 'create', 'store', 'show', 'edit', 'update']);
 
         Route::get('/rayons', [RayonController::class, 'index'])->name('rayons.index');
+        Route::get('/rombels', [RombelController::class, 'index'])->name('rombels.index');
+        Route::post('/rombels', [RombelController::class, 'store'])->name('rombels.store');
+        Route::delete('/rombels/{rombel}', [RombelController::class, 'destroy'])
+            ->whereNumber('rombel')
+            ->name('rombels.destroy');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 
         Route::resource('waste-categories', WasteCategoryController::class)
@@ -49,7 +56,15 @@ Route::middleware('auth')->group(function () {
             ->only(['index', 'store']);
     });
 
-    Route::middleware('role:admin,petugas')->group(function () {
+    Route::middleware('role:guru')->group(function () {
+        Route::get('/jadwal-giliran', [WeeklyRombelScheduleController::class, 'index'])->name('weekly-rombel-schedules.index');
+        Route::post('/jadwal-giliran', [WeeklyRombelScheduleController::class, 'store'])->name('weekly-rombel-schedules.store');
+        Route::delete('/jadwal-giliran/{weekly_rombel_schedule}', [WeeklyRombelScheduleController::class, 'destroy'])
+            ->whereNumber('weekly_rombel_schedule')
+            ->name('weekly-rombel-schedules.destroy');
+    });
+
+    Route::middleware('role:admin,siswa')->group(function () {
         Route::get('/waste-transactions/students/search', [WasteTransactionController::class, 'searchStudents'])
             ->name('waste-transactions.students.search');
 

@@ -8,11 +8,10 @@
     <div>
         <h1 class="font-serif text-[34px] leading-tight text-[#1F2D27]">Kategori &amp; aturan</h1>
         <p class="mt-1.5 text-[14px] text-[#66736C]">
-            Atur jenis sampah, perhitungan dampak, dan kelompok barang.
+            Atur cangkang telur, minyak jelantah, perhitungan dampak, dan kelompok barang.
         </p>
     </div>
 
-    {{-- Notifikasi flash status perubahan kategori sampah --}}
     <x-alert session="waste_category_status" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -20,36 +19,7 @@
             <div class="bg-white border border-[#E5E1D5] rounded-2xl p-6">
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-[15.5px] font-semibold text-[#1F2D27]">Kategori sampah</h2>
-                    <button type="button" id="toggle-waste-cat-form"
-                        class="rounded-xl border border-[#DCD7C9] bg-white hover:bg-[#F6F2E7] px-4 py-2 text-[12.5px] font-medium text-[#1F2D27] transition cursor-pointer">
-                        + Tambah kategori sampah
-                    </button>
                 </div>
-
-                <form id="waste-cat-form" method="POST" action="{{ route('waste-categories.store') }}"
-                    class="hidden mt-4 p-4 rounded-xl border border-[#E5E1D5] bg-[#FCFBF7] space-y-3">
-                    {{-- Token CSRF: memastikan data kategori sampah baru aman diproses --}}
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="text" name="name" placeholder="Nama kategori sampah" required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-white px-3.5 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
-                        <input type="text" name="unit" value="{{ old('unit', 'kg') }}"
-                            placeholder="Satuan (mis. kg, liter)" list="waste-unit-options" required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-white px-3.5 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="number" name="points_per_kg" min="1" max="100000"
-                            placeholder="Poin per satuan" required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-white px-3.5 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
-                        <input type="number" name="carbon_factor" step="0.01" min="0" max="9999.99"
-                            placeholder="Pengali karbon" required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-white px-3.5 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
-                    </div>
-                    <button type="submit"
-                        class="rounded-xl bg-[#2E5244] hover:bg-[#254337] text-white px-5 py-2.5 text-[13px] font-medium cursor-pointer">
-                        Simpan kategori sampah
-                    </button>
-                </form>
 
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -101,7 +71,7 @@
                                 <label for="cat_name" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Nama
                                     kategori</label>
                                 <input id="cat_name" name="name" type="text"
-                                    value="{{ old('name', $selectedCategory->name) }}" required
+                                    value="{{ old('name', $selectedCategory->name) }}" required readonly
                                     class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                             </div>
 
@@ -173,7 +143,6 @@
 
                 <form id="inv-cat-form" method="POST" action="{{ route('inventory-categories.store') }}"
                     class="hidden mt-3 space-y-2.5">
-                    {{-- Token CSRF: memastikan penambahan kategori inventaris aman diproses --}}
                     @csrf
                     <input type="text" name="name" placeholder="Nama kategori inventaris" required
                         class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-3.5 py-2.5 text-[13px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">

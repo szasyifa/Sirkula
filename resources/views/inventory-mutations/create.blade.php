@@ -1,4 +1,3 @@
-{{-- Halaman pencatatan mutasi barang masuk/keluar inventaris --}}
 @extends('layouts.app')
 
 @section('title', 'Catat Mutasi Barang — Sirkula')
@@ -14,25 +13,16 @@
 
     <div class="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <form method="POST" action="{{ route('inventory-mutations.store') }}" class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-7">
-            {{-- Token CSRF: memastikan permintaan mutasi stok dikirim dari formulir aplikasi --}}
             @csrf
             <h2 class="text-[16px] font-semibold text-[#1F2D27]">Detail pergerakan barang</h2>
 
             <input type="hidden" id="mutation_type" name="type" value="{{ old('type', $type) }}">
 
             <div class="mt-5 grid grid-cols-2 gap-3">
-                <button
-                    type="button"
-                    data-type-btn="masuk"
-                    class="rounded-xl px-5 py-3 text-[13.5px] font-medium transition cursor-pointer"
-                >
+                <button type="button" data-type-btn="masuk" class="rounded-xl px-5 py-3 text-[13.5px] font-medium transition cursor-pointer">
                     Barang masuk
                 </button>
-                <button
-                    type="button"
-                    data-type-btn="keluar"
-                    class="rounded-xl px-5 py-3 text-[13.5px] font-medium transition cursor-pointer"
-                >
+                <button type="button" data-type-btn="keluar" class="rounded-xl px-5 py-3 text-[13.5px] font-medium transition cursor-pointer">
                     Barang keluar
                 </button>
             </div>
@@ -40,21 +30,11 @@
             <div class="mt-5 space-y-4">
                 <div>
                     <label for="inventory_item_id" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Nama barang</label>
-                    <select
-                        id="inventory_item_id"
-                        name="inventory_item_id"
-                        required
-                        class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                    >
+                    <select id="inventory_item_id" name="inventory_item_id" required
+                        class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                         @foreach ($items as $item)
-                            <option
-                                value="{{ $item->id }}"
-                                data-name="{{ $item->name }}"
-                                data-stock="{{ $item->stock }}"
-                                data-unit="{{ $item->unit }}"
-                                data-min="{{ $item->minimum_stock }}"
-                                {{ old('inventory_item_id', $selectedItemId) == $item->id ? 'selected' : '' }}
-                            >
+                            <option value="{{ $item->id }}" data-name="{{ $item->name }}" data-stock="{{ $item->stock }}" data-unit="{{ $item->unit }}" data-min="{{ $item->minimum_stock }}"
+                                {{ old('inventory_item_id', $selectedItemId) == $item->id ? 'selected' : '' }} >
                                 {{ $item->name }}
                             </option>
                         @endforeach
@@ -64,25 +44,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label id="quantity-label" for="quantity" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Jumlah (pcs)</label>
-                        <input
-                            id="quantity"
-                            name="quantity"
-                            type="number"
-                            min="1"
-                            max="1000000"
-                            value="{{ old('quantity', 20) }}"
-                            required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                        >
+                        <input id="quantity" name="quantity" type="number" min="1" max="1000000" value="{{ old('quantity', 20) }}" required class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                     </div>
 
                     <div id="rayon-wrapper">
                         <label for="rayon_id" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Rayon tujuan</label>
-                        <select
-                            id="rayon_id"
-                            name="rayon_id"
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                        >
+                        <select id="rayon_id" name="rayon_id" class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                             @foreach ($rayons as $rayon)
                                 <option value="{{ $rayon->id }}" {{ old('rayon_id') == $rayon->id ? 'selected' : '' }}>
                                     {{ $rayon->name }}
@@ -93,49 +60,26 @@
 
                     <div id="warehouse-wrapper" class="hidden">
                         <label class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Lokasi penerimaan</label>
-                        <input
-                            type="text"
-                            value="Gudang pusat"
-                            readonly
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#F6F4EC] px-4 py-3 text-[13.5px] text-[#5D6B64]"
-                        >
+                        <input type="text" value="Gudang pusat" readonly class="w-full rounded-xl border border-[#DCD7C9] bg-[#F6F4EC] px-4 py-3 text-[13.5px] text-[#5D6B64]">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="mutated_at" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Tanggal</label>
-                        <input
-                            id="mutated_at"
-                            name="mutated_at"
-                            type="date"
-                            max="{{ now()->format('Y-m-d') }}"
-                            value="{{ old('mutated_at', now()->format('Y-m-d')) }}"
-                            required
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
-                        >
+                        <input id="mutated_at" name="mutated_at" type="date" max="{{ now()->format('Y-m-d') }}" value="{{ old('mutated_at', now()->format('Y-m-d')) }}" required
+                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]">
                     </div>
 
                     <div>
                         <label class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Dicatat oleh</label>
-                        <input
-                            type="text"
-                            value="{{ auth()->user()->name }}"
-                            readonly
-                            class="w-full rounded-xl border border-[#DCD7C9] bg-[#F6F4EC] px-4 py-3 text-[13.5px] text-[#5D6B64]"
-                        >
+                        <input type="text" value="{{ auth()->user()->name }}" readonly class="w-full rounded-xl border border-[#DCD7C9] bg-[#F6F4EC] px-4 py-3 text-[13.5px] text-[#5D6B64]">
                     </div>
                 </div>
 
                 <div>
                     <label for="note" class="block text-[12.5px] font-medium text-[#394841] mb-1.5">Catatan</label>
-                    <input
-                        id="note"
-                        name="note"
-                        type="text"
-                        value="{{ old('note') }}"
-                        placeholder="Distribusi kantong pilah untuk kegiatan rayon."
-                        class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
+                    <input id="note" name="note" type="text" value="{{ old('note') }}" placeholder="Distribusi kantong pilah untuk kegiatan rayon." class="w-full rounded-xl border border-[#DCD7C9] bg-[#FCFBF7] px-4 py-3 text-[13.5px] text-[#1F2D27] focus:outline-none focus:border-[#2E5244]"
                     >
                 </div>
             </div>
@@ -177,14 +121,13 @@
             <div class="bg-[#E6EFEB] border border-[#D4E1DB] rounded-2xl p-6">
                 <h3 class="text-[14px] font-semibold text-[#1F2D27]">Catatan yang tertib</h3>
                 <p class="mt-2.5 text-[12.5px] leading-relaxed text-[#394841]">
-                    Barang keluar tidak boleh melebihi stok yang tersedia. Setiap mutasi menyimpan nama petugas, rayon, dan waktu pencatatan.
+                    Barang keluar tidak boleh melebihi stok yang tersedia. Setiap mutasi menyimpan nama pencatat, rayon, dan waktu pencatatan.
                 </p>
             </div>
         </div>
     </div>
 @endsection
 
-{{-- Script pengaturan toggle barang masuk/keluar dan pratinjau sisa stok otomatis --}}
 @push('scripts')
     <script>
         (function () {

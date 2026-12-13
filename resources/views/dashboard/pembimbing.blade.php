@@ -1,4 +1,3 @@
-{{-- Halaman utama dashboard untuk pembimbing rayon --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Pembimbing — Sirkula')

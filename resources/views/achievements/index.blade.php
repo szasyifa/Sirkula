@@ -4,7 +4,6 @@
 @section('breadcrumb', 'Pencapaian')
 
 @section('content')
-{{-- Menentukan hak akses tampilan pengelola untuk beralih antar siswa --}}
 @php
     $isManager = auth()->user()->role === 'admin';
 @endphp
@@ -45,7 +44,7 @@
                 </p>
                 <h2 class="mt-2 font-serif text-[32px] leading-tight">Progres pencapaian.</h2>
                 <p class="mt-2 text-[13px] text-[#D8E5DF]">
-                    {{ $selectedUser->rayon?->name ?? '—' }} • {{ number_format($selectedUser->total_points, 0, ',', '.') }} poin kontribusi
+                    Rayon {{ $selectedUser->rayon?->name ?? '—' }} • Rombel {{ $selectedUser->rombel?->name ?? '—' }} • {{ number_format($selectedUser->total_points, 0, ',', '.') }} poin kontribusi
                 </p>
             </div>
 
@@ -54,7 +53,7 @@
             </div>
         </div>
 
-        {{-- Grid kartu lencana pencapaian beserta perhitungan sisa poin --}}
+        {{-- lencana pencapaian beserta perhitungan sisa poin --}}
         <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
             @foreach ($achievements as $index => $achievement)
                 @php

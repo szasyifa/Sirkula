@@ -1,4 +1,4 @@
-{{-- Halaman utama dashboard untuk petugas piket harian --}}
+{{-- Halaman utama dashboard petugas piket harian bagi siswa pada rombel yang terjadwal --}}
 @extends('layouts.app')
 
 @section('title', 'Dashboard Petugas — Sirkula')
@@ -9,7 +9,7 @@
         <div>
             <h1 class="font-serif text-[34px] leading-tight text-[#1F2D27]">Tugas piket hari ini</h1>
             <p class="mt-1.5 text-[14px] text-[#66736C]">
-                Halo, {{ explode(' ', $user->name)[0] }}. Catat setoran siswa dan pantau perlengkapan operasional.
+                Halo, {{ explode(' ', $user->name)[0] }}. Rombel {{ $user->rombel?->name ?? '—' }} bertugas piket hari ini — catat setoran siswa dan pantau perlengkapan operasional.
             </p>
         </div>
 
@@ -50,7 +50,7 @@
     </div>
 
     {{-- Daftar transaksi setoran terbaru dan panel pintasan akses petugas --}}
-    <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-8 bg-white border border-[#E5E1D5] rounded-2xl p-6">
             <div class="flex items-center justify-between gap-4">
                 <h2 class="text-[15.5px] font-semibold text-[#1F2D27]">Setoran terbaru</h2>
@@ -61,14 +61,17 @@
 
             <div class="mt-4 divide-y divide-[#ECE8DC] text-[13.5px]">
                 @forelse ($recentTransactions as $tx)
-                    <div class="py-3.5 grid grid-cols-12 items-center gap-3">
-                        <div class="col-span-4 font-medium text-[#1F2D27]">{{ $tx->student->name }}</div>
-                        <div class="col-span-3 text-[#66736C]">{{ $tx->wasteCategory->name }}</div>
-                        <div class="col-span-2 text-[#394841] tabular-nums">
+                    <div class="py-3.5 flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-2 sm:gap-3">
+                        <div class="sm:col-span-4">
+                            <div class="font-medium text-[#1F2D27]">{{ $tx->student->name }}</div>
+                            <div class="text-[11.5px] text-[#66736C]">{{ $tx->student->rombel?->name ?? '—' }} • {{ $tx->rayon->name }}</div>
+                        </div>
+                        <div class="sm:col-span-3 text-[#66736C]">{{ $tx->wasteCategory->name }}</div>
+                        <div class="sm:col-span-2 text-[#394841] tabular-nums">
                             {{ number_format((float) $tx->weight, 2, ',', '.') }} {{ $tx->wasteCategory->unit ?? 'kg' }}
                         </div>
-                        <div class="col-span-1 text-[#2E5244] font-medium tabular-nums">+{{ $tx->points }}</div>
-                        <div class="col-span-2 text-right">
+                        <div class="sm:col-span-1 text-[#2E5244] font-medium tabular-nums">+{{ $tx->points }}</div>
+                        <div class="sm:col-span-2 sm:text-right">
                             <a href="{{ route('waste-transactions.show', $tx) }}" class="text-[#2E5244] hover:underline font-medium">Detail →</a>
                         </div>
                     </div>
@@ -87,7 +90,7 @@
                     Fokus operasional piket.
                 </h2>
                 <p class="mt-3 text-[13px] leading-relaxed text-[#5D6B64]">
-                    Petugas piket dapat mencatat setoran sampah siswa, melihat daftar transaksi, memantau stok, dan mencatat mutasi perlengkapan.
+                    Rombel {{ $user->rombel?->name ?? '—' }} (Rayon {{ $user->rayon?->name ?? '—' }}) ditugaskan guru untuk mencatat setoran siswa, memantau stok, dan mencatat mutasi perlengkapan hari ini.
                 </p>
             </div>
 

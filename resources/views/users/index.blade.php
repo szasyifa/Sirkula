@@ -1,4 +1,3 @@
-{{-- Halaman daftar dan filter akun pengguna --}}
 @extends('layouts.app')
 
 @section('title', 'Pengguna — Sirkula')
@@ -18,7 +17,6 @@
         </a>
     </div>
 
-    {{-- Notifikasi flash saat pengguna baru berhasil ditambahkan --}}
     <x-alert session="user_added" prefix="✓ " class="mt-5" />
 
     <div class="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -46,7 +44,7 @@
         <a href="{{ route('users.index', array_filter(['rayon_id' => $rayonId])) }}" class="rounded-xl px-5 py-2.5 text-[13px] font-medium transition {{ $role === 'all' ? 'bg-[#2E5244] text-white' : 'bg-white border border-[#DCD7C9] text-[#1F2D27] hover:bg-[#F6F2E7]' }}">
             Semua peran
         </a>
-        @foreach (['admin' => 'Admin', 'petugas' => 'Petugas', 'pembimbing' => 'Pembimbing', 'siswa' => 'Siswa'] as $roleVal => $roleLabel)
+        @foreach (['admin' => 'Admin', 'guru' => 'Guru', 'pembimbing' => 'Pembimbing', 'siswa' => 'Siswa'] as $roleVal => $roleLabel)
             <a href="{{ route('users.index', array_filter(['role' => $roleVal, 'rayon_id' => $rayonId])) }}" class="rounded-xl px-5 py-2.5 text-[13px] font-medium transition {{ $role === $roleVal ? 'bg-[#2E5244] text-white' : 'bg-white border border-[#DCD7C9] text-[#1F2D27] hover:bg-[#F6F2E7]' }}">
                 {{ $roleLabel }}
             </a>
@@ -76,6 +74,7 @@
                         <th class="py-3 px-4">EMAIL</th>
                         <th class="py-3 px-4">PERAN</th>
                         <th class="py-3 px-4">RAYON</th>
+                        <th class="py-3 px-4">ROMBEL</th>
                         <th class="py-3 px-4">TOTAL POIN</th>
                         <th class="py-3 px-4 rounded-r-lg">AKSI</th>
                     </tr>
@@ -84,14 +83,15 @@
                     {{-- Looping daftar pengguna beserta pagination --}}
                     @forelse ($users as $item)
                         <tr>
-                            <td class="py-3.5 px-4 font-medium text-[#1F2D27]">{{ $item->name }}</td>
+                            <td class="py-3.5 px-4 font-medium text-[#1F2D27] whitespace-nowrap">{{ $item->name }}</td>
                             <td class="py-3.5 px-4 text-[#5D6B64]">{{ $item->email }}</td>
-                            <td class="py-3.5 px-4 text-[#394841]">{{ ucfirst($item->role) }}</td>
-                            <td class="py-3.5 px-4 text-[#394841]">{{ $item->rayon?->name ?? '—' }}</td>
-                            <td class="py-3.5 px-4 text-[#1F2D27] tabular-nums">
+                            <td class="py-3.5 px-4 text-[#394841] whitespace-nowrap">{{ ucfirst($item->role) }}</td>
+                            <td class="py-3.5 px-4 text-[#394841] whitespace-nowrap">{{ $item->rayon?->name ?? '—' }}</td>
+                            <td class="py-3.5 px-4 text-[#394841] whitespace-nowrap">{{ $item->rombel?->name ?? '—' }}</td>
+                            <td class="py-3.5 px-4 text-[#1F2D27] tabular-nums whitespace-nowrap">
                                 {{ $item->role === 'siswa' ? number_format($item->total_points, 0, ',', '.') : '—' }}
                             </td>
-                            <td class="py-3.5 px-4">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
                                 <a href="{{ route('users.show', $item) }}" class="text-[#2E5244] hover:underline font-medium">
                                     Lihat akun →
                                 </a>
@@ -99,7 +99,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-6 px-4 text-center text-[#66736C]">Belum ada pengguna.</td>
+                            <td colspan="7" class="py-6 px-4 text-center text-[#66736C]">Belum ada pengguna.</td>
                         </tr>
                     @endforelse
                 </tbody>
